@@ -345,7 +345,10 @@
     return /^#\//.test(up) && up !== x.hash ? up : "#/";
   }
   // the app opens on the community start (site.webmanifest); the server list's start page is not it, so Back shows there
-  const appStart = () => APP === "community" && /^(#\/?)?$/.test(location.hash);
+  // In the Google Play app a signed-out player starts on Sign in (sign-in first, 2026-12-05) and every other page sends
+  // them back there, so Sign in is a start page too: no Back with nothing to go back to (found by the app chat)
+  const appStart = () => (APP === "community" && /^(#\/?)?$/.test(location.hash))
+    || (!me && /^#\/login(\?|$)/.test(location.hash) && document.documentElement.classList.contains("in-app"));
   let backTimer = 0;
   function appBack() {
     const before = location.href;
@@ -370,6 +373,7 @@
     const paint = () => bar.classList.toggle("has-back", !appStart());
     paint();
     addEventListener("hashchange", paint);
+    subs.add(paint);   // signing in or out changes whether Sign in is a start page
     addEventListener("pagehide", () => clearTimeout(backTimer));   // a page kept for going back to must not move by itself when it comes back
   }
   mountBack();

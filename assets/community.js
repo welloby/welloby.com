@@ -119,7 +119,10 @@
     if (APP === "community" && SRV.test(path)) { location.replace("servers.html#" + path + qs); return; }
     if (APP === "servers" && !SRV.test(path) && !ACCOUNT.test(path)) { location.replace("community.html#" + path + qs); return; }
     setNav(path);
-    const samePage = lastPath === path;
+    // the Settings list and each of its sections count as pages of their own, so a switch starts at the top (found in
+    // the Android app: a section opened scrolled to its bottom, and "All settings" landed on the footer)
+    const pageKey = path === "/settings" ? path + "?" + (q.get("s") || q.get("p") || anchor || "") : path;
+    const samePage = lastPath === pageKey;
     let online = await WC.ready;
     if (!online && WC.reconnect) online = await WC.reconnect();   // a slow start isn't "offline"; ask once more first
     if (my !== seq) return;
@@ -139,7 +142,8 @@
     catch (e) { if (my === seq) failed(e); }
     if (my !== seq) return;
     app.removeAttribute("aria-busy");
-    const target = (q.get("p") && document.getElementById("p" + q.get("p"))) || (/^[\w-]{1,40}$/.test(anchor) && document.getElementById(anchor))
+    // Settings opens the asked-for section on its own, from the top, so ?p= and #anchors don't scroll there
+    const target = path === "/settings" ? null : (q.get("p") && document.getElementById("p" + q.get("p"))) || (/^[\w-]{1,40}$/.test(anchor) && document.getElementById(anchor))
       || (landAt && document.getElementById(landAt)) || null;
     if (target) { target.scrollIntoView({ block: anchor ? "start" : "center", behavior: reduced || !samePage ? "auto" : "smooth" }); target.classList.add("flash"); }
     else if (!samePage) scrollTo(0, 0);
@@ -147,7 +151,7 @@
       const h1 = $("h1", app);
       if (h1 && lastPath !== null) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
     }
-    lastPath = path;
+    lastPath = pageKey;
   }
   addEventListener("hashchange", route);
   /* signing out from the account menu redraws the page; sign-in forms move on by themselves */
