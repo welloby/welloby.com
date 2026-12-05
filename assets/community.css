@@ -524,6 +524,7 @@ h1 .tr-flag .i{width:.5em;height:.5em;margin-right:.15em}
 .authface .muted{font-size:13.5px}
 .authface-head .hd,.welcome-face .hd{width:clamp(110px,14vw,150px);height:auto;aspect-ratio:1;animation:bob 3.2s ease-in-out infinite}
 .authform{display:grid;gap:14px;align-content:start}
+.authlead{margin:-6px 0 0;color:var(--ink-soft)}
 .authalt{font-weight:600}
 .authalt a{color:var(--ember)}
 .pwmeter{display:block;height:6px;background:var(--bone-2)}
@@ -794,6 +795,21 @@ body:has(.chatpage) :is(.bar-sub,.local){display:none}
 .facepick p{color:var(--ash);font-size:14.5px}
 .facepick p+p{margin-top:10px}
 .danger-zone{border-color:rgba(255,138,112,.5)}
+/* Settings as a list: #/settings is the list, #/settings?s=... one section in a single column */
+.settings-list{max-width:760px;padding-bottom:90px}
+.setlist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.setlist a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:14px 18px;background:var(--basalt);border:1px solid var(--stone);color:inherit;text-decoration:none}
+.setlist a:hover,.setlist a:focus-visible{border-color:var(--lava)}
+.setlist span{display:grid;gap:3px;min-width:0}
+.setlist b{font-size:16.5px}
+.setlist small{color:var(--ash);font-size:13.5px;overflow-wrap:anywhere}
+.setlist .i{flex:none;width:18px;height:18px;color:var(--ash)}
+.setlist .setlist-danger b{color:#ff8a70}
+.settings-one{grid-template-columns:minmax(0,1fr);max-width:760px}
+.setback{margin:0}
+.setback a{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.setback .i{transform:rotate(180deg)}
+.settings-one [data-sec]>h2:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabsnav{display:flex;flex-wrap:wrap;gap:4px;margin-top:20px}
 .tabsnav a{padding:10px 16px;border:1px solid var(--stone);font-weight:700;text-decoration:none}
 .tabsnav a[aria-current]{background:var(--lava);border-color:var(--lava);color:var(--ink)}

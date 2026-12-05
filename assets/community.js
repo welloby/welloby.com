@@ -42,6 +42,7 @@
   const HOME = "#" + START;
   const SRV = /^\/(servers(\/new|\/why)?|s\/\d+(\/edit|\/vote)?)\/?$/, ACCOUNT = /^\/(login|register|forgot|reset|verify|auth|welcome|undo-email)$/;
   const isStaff = () => !!me() && me().role !== "player";
+  const inAppNow = () => document.documentElement.classList.contains("in-app");
 
   /* ---------- views and events ---------- */
   let seq = 0, handlers = {}, timers = [];
@@ -119,9 +120,17 @@
     if (APP === "servers" && !SRV.test(path) && !ACCOUNT.test(path)) { location.replace("community.html#" + path + qs); return; }
     setNav(path);
     const samePage = lastPath === path;
-    const online = await WC.ready;
+    let online = await WC.ready;
+    if (!online && WC.reconnect) online = await WC.reconnect();   // a slow start isn't "offline"; ask once more first
     if (my !== seq) return;
     if (!online) { offline(); return; }
+    /* The Google Play app is sign-in first (the owner, 2026-12-05): signed out, every page here but the account pages
+       (sign in, create account, forgot password, email links) goes to Sign in, and on to the page asked for after it.
+       Privacy, Terms and Child safety are pages of their own and stay open. Browsers are not affected. */
+    if (!me() && !ACCOUNT.test(path) && inAppNow()) {
+      location.replace("#/login" + (path === START && !qs ? "" : "?next=" + enc("#" + path + qs)));
+      return;
+    }
     const hit = ROUTES.find(([re]) => re.test(path));
     if (!hit) { notFound(); return; }
     if (!samePage) skeleton();
@@ -156,7 +165,7 @@
   const startKey = u => "welloby.start." + u.id;
   // a clan request only counts once a clan says yes; until then the step says it is waiting and leads to the list of requests
   const startSteps = u => [
-    { href: "#/settings", icon: "i-edit", label: "Set up your profile", done: !!(u.bio || (u.tags || []).length || u.since || u.avatar) },
+    { href: "#/settings?s=profile", icon: "i-edit", label: "Set up your profile", done: !!(u.bio || (u.tags || []).length || u.since || u.avatar) },
     { href: (u.requested || []).length && !u.clan ? "#/clans#mine" : "#/clans", icon: "i-users",
       label: (u.requested || []).length && !u.clan ? `Waiting for a clan to answer (${u.requested.length})` : "Find a clan", done: !!u.clan },
     { href: "#/new/general", icon: "i-chat", label: "Say hi on the forum", done: (u.posts || 0) + (u.threads || 0) > 0 },
@@ -1081,7 +1090,7 @@
           <p>You lead the team <b>${esc(offer.name)}</b> in the game. Link it, and its members, allies and enemies show on this page.</p>${linkBtn}</section>`
       : tm.state === "none" && leader && health().link ? `<section class="panel clanteam" id="team"><header class="panel-h"><h2>Team in the game</h2></header>
           <p class="muted">${u.verified ? "When you lead a team in the game, you can link it to this clan here. Make one with <code>/team create &lt;name&gt;</code>."
-            : 'Do you lead a team in the game? <a href="#/settings#pprove">Prove your in-game name</a> in Settings, then you can link the team to this clan.'}</p></section>`
+            : 'Do you lead a team in the game? <a href="#/settings?s=prove">Prove your in-game name</a> in Settings, then you can link the team to this clan.'}</p></section>`
       : "";
     show(`
       <section class="clanhero" style="--cc:${COLORS[c.color] || COLORS.lava}">
@@ -1465,7 +1474,7 @@
     const sameName = !!mine && String(mine.ign || "").toLowerCase() === asName.toLowerCase();
     const forName = !asName ? "" : !mine ? `Voting as <b>${esc(asName)}</b>? <a href="#/login?next=${back}">Sign in</a> or <a href="#/register?next=${back}&ign=${enc(asName)}">create a free account</a> to vote. One vote a day.`
       : sameName ? "" : mine.ign ? `The vote counts for <b>${esc(mine.name)}</b> (in game <b>${esc(mine.ign)}</b>), not for ${esc(asName)}.`
-      : `The vote counts for <b>${esc(mine.name)}</b>. To get vote rewards in game as ${esc(asName)}, <a href="community.html#/settings">add your in-game name in Settings</a>.`;
+      : `The vote counts for <b>${esc(mine.name)}</b>. To get vote rewards in game as ${esc(asName)}, <a href="community.html#/settings?s=profile">add your in-game name in Settings</a>.`;
     const rule = listRule(), off = mg && mg.offline;
     const day = t => new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric" });
     /* what the owner is told while the server doesn't answer: nothing for a restart or a bad evening, then the dates */
@@ -1793,7 +1802,7 @@
             <p class="pf-badges">${badges(u) || ""}${u.role === "player" && !u.supporter && !u.verified ? '<span class="muted">Player</span>' : ""}</p>
             ${u.clan ? `<a class="pf-clan" href="#/c/${enc(u.clan.tag)}">${banner(u.clan.banner, "bnr-s")}<span><b>${esc(u.clan.name)}</b><small>${ROLE_NAMES[u.clan.role]} of [${esc(u.clan.tag)}]</small></span></a>` : '<p class="muted">No clan. A lone wolf, for now.</p>'}
             ${u.tags.length ? `<ul class="tags">${u.tags.map(t => `<li>${esc(TAG_NAMES[t] || t)}</li>`).join("")}</ul>` : ""}
-            ${mine ? `<p><a class="btn btn-line btn-s" href="#/settings">${icon("i-edit")}Edit your profile</a></p>`
+            ${mine ? `<p><a class="btn btn-line btn-s" href="#/settings?s=profile">${icon("i-edit")}Edit your profile</a></p>`
               : me() ? `<p class="pf-acts">${!d.my || d.my.canMessage ? `<button type="button" class="btn btn-lava btn-s" data-dm="${esc(u.name)}">${icon("i-chat")}Message</button>`
                   : `<button type="button" class="btn btn-line btn-s" disabled aria-describedby="pf-why">${icon("i-lock")}Not taking messages</button>`}${inviteBtn}</p>
                 ${d.my && !d.my.canMessage && d.my.messageWhy ? `<p class="fine" id="pf-why">${esc(d.my.messageWhy)}</p>` : ""}${errBox()}`
@@ -1809,7 +1818,7 @@
       </section>
       <div class="wrap pfbody">
         <section class="panel"><header class="panel-h"><h2>About</h2><span class="muted">Active ${esc(ago(u.seen) === "just now" ? "today" : ago(u.seen))}</span></header>
-          <div class="post-body">${u.bio ? format(u.bio) : `<p class="muted">${mine ? 'Nothing here yet. <a href="#/settings">Write something.</a>' : "Nothing here yet."}</p>`}</div></section>
+          <div class="post-body">${u.bio ? format(u.bio) : `<p class="muted">${mine ? 'Nothing here yet. <a href="#/settings?s=profile">Write something.</a>' : "Nothing here yet."}</p>`}</div></section>
         <section class="panel"><header class="panel-h"><h2>Threads</h2></header>
           ${d.threads.length ? `<ul class="mini-list">${d.threads.map(t => `<li><a href="#/t/${t.id}">${esc(t.title)}</a><small>${esc(catOf(t.category).name)} \u00b7 ${plural(t.replies, "reply", "replies")} \u00b7 ${ago(t.created)}</small></li>`).join("")}</ul>` : '<p class="muted">No threads yet.</p>'}</section>
         <section class="panel"><header class="panel-h"><h2>Recent posts</h2></header>
@@ -2427,7 +2436,8 @@
     show(`
       <section class="authpage"><div class="authbg" aria-hidden="true"></div>
         <form class="authcard notch" data-login novalidate>
-          <p class="kicker">Welcome back</p><h1>Sign in</h1>
+          <p class="kicker">${inAppNow() ? "Welloby" : "Welcome back"}</p><h1>Sign in</h1>
+          ${inAppNow() ? '<p class="authlead">Sign in, or create a free account, to use the app.</p>' : ""}
           ${socialButtons("login", "or with your name or email")}
           <label class="fld"><span>Nickname, in-game name or email</span><input name="name" autocomplete="username" required maxlength="254" spellcheck="false" autocapitalize="off"></label>
           <label class="fld"><span>Password</span>${pwBox("password", "current-password", "required")}</label>
@@ -2520,7 +2530,7 @@
     if (fresh) sess.set("welloby.signup", fresh);
     const next = sess.get("welloby.next") || "";
     const nextOk = next.startsWith("#/") ? next : "";
-    const back = me() ? [["#/settings", "Settings"], ["#/", "Community"]] : e === "emailtaken" ? [["#/login", "Sign in"], ["#/forgot", "Forgot your password?"]] : [["#/login", "Sign in"], ["#/register", "Create an account"]];
+    const back = me() ? [["#/settings?s=signin", "Settings"], ["#/", "Community"]] : e === "emailtaken" ? [["#/login", "Sign in"], ["#/forgot", "Forgot your password?"]] : [["#/login", "Sign in"], ["#/register", "Create an account"]];
     const done = () => sess.set("welloby.signup", "");
     if (e) {
       done();
@@ -2538,7 +2548,7 @@
       return;
     }
     const t = fresh || sess.get("welloby.signup") || "";
-    if (!t) { go(me() ? "#/settings" : "#/login"); return; }
+    if (!t) { go(me() ? "#/settings?s=signin" : "#/login"); return; }
     const bind = store.get("welloby.bind") || "";
     let r;
     try { r = await api("/auth/ticket", { body: { t, bind } }); }
@@ -2552,7 +2562,7 @@
       done(); sess.set("welloby.next", "");
       await WC.refreshMe();
       toast(brandName(r.linked) + " is connected. You can sign in with it now.");
-      go("#/settings");
+      go("#/settings?s=signin");
       return;
     }
     if (r.token) {
@@ -2741,7 +2751,7 @@
           <p class="mast-lede">Your account is ready. Here is what to do next.</p>
           ${mailNote}
           <ul class="next" data-stagger>
-            <li><a href="#/settings" class="glow">${icon("i-edit")}<b>Set up your profile</b><span>Bio, playstyle, when you started, and a new face if you don't like this one.</span></a></li>
+            <li><a href="#/settings?s=profile" class="glow">${icon("i-edit")}<b>Set up your profile</b><span>Bio, playstyle, when you started, and a new face if you don't like this one.</span></a></li>
             <li><a href="#/clans" class="glow">${icon("i-users")}<b>Find a clan</b><span>Or make your own and design its banner.</span></a></li>
             <li><a href="#/new/general" class="glow">${icon("i-chat")}<b>Say hi on the forum</b><span>Introduce yourself and say what you like to do in the game.</span></a></li>
           </ul>
@@ -2776,32 +2786,55 @@
         ${l ? `<button type="button" class="link danger" data-unlink="${p}">Disconnect</button>` : ps.includes(p) ? `<button type="button" class="btn btn-line btn-s" data-social="${p}" data-mode="link">Connect</button>` : ""}</li>`;
     };
     const via = a.linked.map(l => brandName(l.provider)).join(" or ") || "another site";
+    /* Settings is a list of sections (the owner, 2026-12-05): #/settings shows the list, #/settings?s=email one section
+       with all its text and controls. Older links still land on their section: ?p=password, ?p=email, ?p=notify, #pprove,
+       #messages. Every section stays in the page (hidden), so the handlers below work the same for each. */
+    const SECS = [
+      ["profile", "Profile", "Face, in-game name, bio and playstyle"],
+      health().link && ["prove", "Prove my in-game name", u.verified && u.ign ? "Proven: " + u.ign : "Get a code, then type it in the game"],
+      ["email", "Email", a.email ? a.email + (a.emailVerified ? "" : " (not confirmed)") : "Not added yet"],
+      ["recovery", "Recovery email", a.recovery || "Optional second address"],
+      ["signin", "Sign-in methods", "Password and other sites you sign in with"],
+      ["password", a.hasPassword ? "Change password" : "Set a password", a.mustChange ? "Pick your own password now" : "Changing it signs you out everywhere else"],
+      ["messages", "Messages", "Who can start a chat with you, blocked players"],
+      ["notify", "Notifications", "Messages and replies on this device"],
+      ["sessions", "Sessions", "Sign out everywhere"],
+      ["delete", "Delete account", "Remove your account for good"],
+    ].filter(Boolean);
+    const anchor = parse().anchor;
+    const OLD = { pprove: "prove", pemail: "email", ppassword: "password", messages: "messages", pnotify: "notify" };
+    const pick = [q.get("s"), q.get("p"), OLD[anchor]].find(s => s && SECS.some(x => x[0] === s)) || "";
+    const cur = SECS.find(x => x[0] === pick);
+    const sec = id => ` data-sec="${id}"${id === pick ? "" : " hidden"}`;
+    const setList = `<nav class="setlist" aria-label="Settings"><ul>${SECS.map(([id, t, d]) => `<li><a href="#/settings?s=${id}"${id === "delete" ? ' class="setlist-danger"' : ""}><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${icon("i-go")}</a></li>`).join("")}</ul></nav>`;
     show(`
-      <section class="pagehead"><div class="wrap">${crumbs([["#/", "Community"], [null, "Settings"]])}<p class="kicker">${esc(u.name)}</p><h1>Settings</h1></div></section>
-      <div class="wrap settings">
+      <section class="pagehead"><div class="wrap">${crumbs(cur ? [["#/", "Community"], ["#/settings", "Settings"], [null, cur[1]]] : [["#/", "Community"], [null, "Settings"]])}<p class="kicker">${esc(u.name)}</p><h1>${cur ? esc(cur[1]) : "Settings"}</h1></div></section>
+      ${cur ? "" : `<div class="wrap settings-list">${setList}</div>`}
+      <div class="wrap settings settings-one"${cur ? "" : " hidden"}>
+        <p class="setback"><a href="#/settings">${icon("i-go")}All settings</a></p>
         <div class="settings-main">
-          <form class="card form" data-profile>
+          <form class="card form" data-profile${sec("profile")}>
             <h2>Profile</h2>
             ${draft ? '<p class="mail-note">Your changes from before are back. Save them, or reload the page to drop them.</p>' : ""}
             <div class="facepick"><div data-face>${head({ name: u.name, avatar }, 112, "hd-xl")}</div><div><p>Your face is made from your name. Roll a new one until it looks like you.</p>
               <p><button type="button" class="btn btn-ink btn-s" data-reroll>${icon("i-dice")}New face</button> <button type="button" class="btn btn-line btn-s" data-original>Original</button></p></div></div>
             <label class="fld"><span>In-game name <small>optional; vote rewards go here</small></span>
               <input name="ign" value="${esc(pf.ign)}" maxlength="17" spellcheck="false" autocapitalize="off" autocomplete="off" data-ign>
-              <small class="fld-note" data-ignnote aria-live="polite">${u.ign ? (u.verified ? "Proven. Changing it means proving it again." : health().link ? "Not proven yet. You can prove it below with a code." : "The staff haven't checked it yet. Changing it means they check again.") : "Your Minecraft name, so vote rewards reach you and players know who you are in game."}</small></label>
+              <small class="fld-note" data-ignnote aria-live="polite">${u.ign ? (u.verified ? "Proven. Changing it means proving it again." : health().link ? "Not proven yet. You can prove it with a code in Settings, Prove my in-game name." : "The staff haven't checked it yet. Changing it means they check again.") : "Your Minecraft name, so vote rewards reach you and players know who you are in game."}</small></label>
             <label class="fld"><span>Bio <small>500 characters, formatting works</small></span><textarea name="bio" rows="4" maxlength="500">${esc(pf.bio)}</textarea></label>
             <fieldset class="fld"><legend>Playstyle <small>pick up to three</small></legend><div class="tagpick">${Object.entries(TAG_NAMES).map(([k, l]) => `<label><input type="checkbox" name="tags" value="${k}"${pf.tags.includes(k) ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>
             <label class="fld"><span>Playing since</span><select name="since"><option value="">Not saying</option>${months.map(mo => `<option value="${mo}"${pf.since === mo ? " selected" : ""}>${new Date(mo + "-01T00:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</option>`).join("")}</select></label>
             ${errBox()}
             <p class="form-acts"><button class="btn btn-lava" type="submit">Save profile</button><a class="btn btn-line" href="${WC.userHref(u)}">View profile</a></p>
           </form>
-          ${health().link ? `<div class="card form prove" id="pprove" data-prove>
+          ${health().link ? `<div class="card form prove" id="pprove" data-prove${sec("prove")}>
             <h2>Prove my in-game name</h2>
             ${u.verified && u.ign ? `<p class="acct-line"><b>${esc(u.ign)}</b><span class="chip chip-ok">Proven</span></p><p class="fine">Playing under another name now? Get a code and type it in the game under that name.</p>`
               : `<p>Show that the name is really yours: get a code here, then type it in the game. If you lead a team in the game, you can then link it to your clan.</p>`}
             <div data-provebox><p class="form-acts"><button type="button" class="btn btn-ink" data-getcode>Get a code</button></p></div>
             ${errBox()}
           </div>` : ""}
-          <form class="card form" data-email id="pemail" novalidate><h2>Email</h2>
+          <form class="card form" data-email id="pemail" novalidate${sec("email")}><h2>Email</h2>
             ${a.email ? `<p class="acct-line"><b>${esc(a.email)}</b>${chip(a.emailVerified)}</p>${a.emailVerified ? "" : `<p class="fine">${a.verifySentAt === null ? "The link ran out or didn't go out." : "Open the link we sent to confirm it."}${resend("email")}</p>`}`
               : '<p class="mail-note">Add an email so you can get back in if you ever forget your password.</p>'}
             ${a.pendingEmail ? `<div class="pending"><p class="acct-line"><b>${esc(a.pendingEmail)}</b><span class="chip chip-warn">Waiting for confirmation</span></p>
@@ -2811,36 +2844,36 @@
             ${a.hasPassword ? '<label class="fld"><span>Your password <small>to show it\'s you</small></span><input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>' : ""}
             ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">${a.email ? "Change email" : "Add email"}</button></p>
             <p class="fine">Only you see it. Password reset links go here.</p></form>
-          <form class="card form" data-recovery novalidate><h2>Recovery email <small class="h-aside">optional</small></h2>
+          <form class="card form" data-recovery novalidate${sec("recovery")}><h2>Recovery email <small class="h-aside">optional</small></h2>
             ${a.recovery ? `<p class="acct-line"><b>${esc(a.recovery)}</b>${chip(a.recoveryVerified)}</p>${a.recoveryVerified ? "" : `<p class="fine">Open the link we sent to confirm it.${resend("recovery")}</p>`}`
               : '<p class="fine">A second address for reset links, in case you lose access to the first one.</p>'}
             <label class="fld"><span>${a.recovery ? "Change it to" : "Recovery email"}</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" spellcheck="false" autocapitalize="off"></label>
             ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">Save recovery email</button>${a.recovery ? '<button type="button" class="btn btn-line" data-recovery-off>Remove it</button>' : ""}</p></form>
         </div>
         <div class="settings-side">
-          <div class="card form"><h2>Sign-in methods</h2>
+          <div class="card form"${sec("signin")}><h2>Sign-in methods</h2>
             <ul class="linked">
               <li><span class="lk-ico is-pass">${KEY_ICON}</span><div><b>Password</b><small>${a.hasPassword ? "Set. Sign in with your name or email." : "Not set yet. Add one below."}</small></div></li>
               ${rows.map(linkedRow).join("")}
             </ul>
             <p class="fine">${ps.length ? "Connect one and you can sign in with a single click. The other site never sees your Welloby password." : "Signing in with another site isn't switched on yet."}</p>
           </div>
-          <form class="card form" data-password id="ppassword" novalidate><h2>${a.hasPassword ? "Change password" : "Set a password"}</h2>
+          <form class="card form" data-password id="ppassword" novalidate${sec("password")}><h2>${a.hasPassword ? "Change password" : "Set a password"}</h2>
             ${a.mustChange ? '<p class="mail-note">You signed in with a temporary password from the staff. Pick your own now. Type the temporary one as your current password.</p>' : ""}
             ${a.hasPassword ? `<label class="fld"><span>Current password</span>${pwBox("current", "current-password", "required")}</label>`
               : `<p class="fine">You sign in with ${esc(via)}. A password lets you sign in with your name or email too.</p>`}
             ${newPwFields("New password <small>at least 8 characters</small>", "Type it again", true, ["next", "next2"])}
             ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">${a.hasPassword ? "Change password" : "Set password"}</button></p>
             ${a.hasPassword ? '<p class="fine">Changing it signs you out everywhere else.</p>' : ""}</form>
-          <form class="card form" data-dmprefs id="messages"><h2>Messages</h2>
+          <form class="card form" data-dmprefs id="messages"${sec("messages")}><h2>Messages</h2>
             <fieldset class="fld"><legend>Who can start a chat with you</legend>
               ${[["all", "Everyone"], ["clan", "Only my clan"], ["none", "Nobody"]].map(([v, l]) => `<label class="check"><input type="radio" name="dmFrom" value="${v}"${(a.dmFrom || "all") === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
             <p class="fine">Chats you already have keep working, and the staff can always reach you. To stop one player, block them from your chat with them.</p>
             ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">Save</button></p>
             <h3 class="mini">Blocked players</h3><div data-blocks><p class="muted">Loading...</p></div></form>
-          <div class="card form" id="pnotify"><h2>Notifications</h2><div class="form" data-push aria-live="polite"><p class="muted">Loading...</p></div></div>
-          <div class="card form"><h2>Sessions</h2><p class="fine">Signed in on a computer that isn't yours?</p><p class="form-acts"><button type="button" class="btn btn-line" data-everywhere>Sign out everywhere</button></p></div>
-          <form class="card form danger-zone" data-delete><h2>Delete account</h2>
+          <div class="card form" id="pnotify"${sec("notify")}><h2>Notifications</h2><div class="form" data-push aria-live="polite"><p class="muted">Loading...</p></div></div>
+          <div class="card form"${sec("sessions")}><h2>Sessions</h2><p class="fine">Signed in on a computer that isn't yours?</p><p class="form-acts"><button type="button" class="btn btn-line" data-everywhere>Sign out everywhere</button></p></div>
+          <form class="card form danger-zone" data-delete${sec("delete")}><h2>Delete account</h2>
             <p class="fine">Your name, email, profile, sign-ins and clan role go, and you leave your group chats. Your posts and messages stay up as "Deleted player" so threads and chats still make sense. If you lead a clan, the next officer takes over.</p>
             ${a.hasPassword ? '<label class="fld"><span>Type your password to confirm</span><input name="password" type="password" autocomplete="current-password" required></label>'
               : `<label class="fld"><span>Type your nickname, ${esc(u.name)}, to confirm</span><input name="confirm" autocomplete="off" required spellcheck="false" autocapitalize="off"></label>`}
@@ -2909,7 +2942,7 @@
     const redraw = r => { if (r && r.user) WC.setSession(store.get("welloby.session"), r.user); route(); };
     pwHandlers();
     nameChecker();
-    onSocial("#/settings");
+    onSocial("#/settings?s=signin");
     on("click", "[data-reroll]", () => { avatar = (avatar + 1 + ((Math.random() * 50) | 0)) % 99999; paintFace(); keepDraft(); });
     on("click", "[data-original]", () => { avatar = 0; paintFace(); keepDraft(); });
     on("change", "[data-profile] input[name=tags]", (e, i) => {
@@ -3253,11 +3286,14 @@
   });
 
   /* ---------- states ---------- */
+  /* the API didn't answer, twice at the start and once more for this page (the old "getting set up" notice from before
+     the launch read as if the forum were closed, so it is gone) */
   function offline() {
     show(`<section class="authpage"><div class="authbg" aria-hidden="true"></div><div class="authcard notch">
-      <p class="kicker">Community</p><h1>The forum is getting set up</h1>
-      <p>Accounts, clans and the forum open here soon. Until then, everything happens on Discord.</p>
-      <p class="form-acts"><a class="btn btn-lava" href="https://discord.gg/cwHKDtXQWD" target="_blank" rel="noopener">Open the Discord</a><a class="btn btn-line" href="index.html">Back to the server page</a></p></div></section>`, "Community");
+      <p class="kicker">Community</p><h1>Couldn't connect</h1>
+      <p>The forum, clans and messages didn't load. Check your internet connection and try again.</p>
+      <p class="form-acts"><button type="button" class="btn btn-lava" data-retry>Try again</button></p></div></section>`, "Community");
+    on("click", "[data-retry]", (e, b) => busy(b, async () => { if (WC.reconnect && await WC.reconnect()) route(); else toast("Still can't connect. Try again in a moment."); }));
   }
   function notFound() {
     show(`<section class="pagehead"><div class="wrap"><h1>Nothing here</h1></div></section><div class="wrap narrow">${empty("That page doesn't exist.", '<a class="btn btn-lava btn-s" href="#/">Back to the community</a>')}</div>`, "Not found");

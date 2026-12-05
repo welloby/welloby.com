@@ -117,20 +117,34 @@
     try { await api(everywhere ? "/auth/logout-all" : "/auth/logout", { method: "POST", body: endpoint ? { endpoint } : {} }); } catch (e) { /* signed out locally anyway */ }
     setSession(null, null);
   }
-  const ready = (async () => {
+  /* Is the community API there? One failed check used to mark the whole page load "offline" for good: in the Android
+     app, right after it starts, the network is often not ready yet, so the first page showed the old pre-launch notice
+     and only a later page load showed the forum (found 2026-12-05). Now it asks twice, a moment apart, and
+     reconnect() asks again before any page gives up. */
+  async function healthOnce() {
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
       const r = await fetch(API + "/health", { cache: "no-store", credentials: "omit", signal: ctl.signal });
       clearTimeout(t);
       const d = r.ok ? await r.json() : null;
-      health = d && d.ok === true ? d : null;
-    } catch (e) { health = null; }
+      return d && d.ok === true ? d : null;
+    } catch (e) { return null; }
+  }
+  async function connect(tries) {
+    for (let i = 0; i < tries && !health; i++) {
+      if (i) await new Promise(ok => setTimeout(ok, 900));
+      health = await healthOnce();
+    }
     if (health) { await refreshMe(); pollCounts(); }
     window.wellobyCommunity = { online: !!health, api: API };
     dispatchEvent(new CustomEvent("welloby:community", { detail: { online: !!health } }));
     emit();
     return !!health;
-  })();
+  }
+  const ready = connect(2);
+  let reconnecting = null;
+  /* a page that found the API missing asks once more before it says so (and the Try again button asks again) */
+  const reconnect = () => health ? Promise.resolve(true) : (reconnecting = reconnecting || connect(1).finally(() => { reconnecting = null; }));
   /* another tab signed in or out */
   addEventListener("storage", e => { if (e.key === KEY) { token = e.newValue; refreshMe(); } });
 
@@ -849,7 +863,7 @@
   for (const el of $$("[data-head-name]")) el.innerHTML = head({ name: el.dataset.headName }, 56);
 
   window.WC = {
-    API, HUB, ON_HUB, api, ApiError, ready, refreshMe, signOut, setSession, setUnread, counts, setCounts, refreshCounts, mailTodo,
+    API, HUB, ON_HUB, api, ApiError, ready, reconnect, refreshMe, signOut, setSession, setUnread, counts, setCounts, refreshCounts, mailTodo,
     me: () => me, health: () => health, onAuth: fn => { subs.add(fn); return () => subs.delete(fn); },
     esc, fmt, money, ago, when, plural, format, plain,
     head, headURL, banner, bannerURL, parseBanner, bannerSpec, randomBanner, COLORS, PATTERNS, PATTERN_NAMES, REACT,
