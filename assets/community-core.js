@@ -257,6 +257,66 @@
     } catch (e) { /* no service workers here, so no notifications to tap */ }
   }
 
+  /* ---------- the notifications question in the Google Play app ----------
+     Inside the installed Android app (the head script marks it "in-app"), a signed-in player is asked once whether
+     to turn notifications on, instead of having to find Settings > Notifications. Turn on runs the same steps as the
+     Settings button, so Android shows its own question. No nagging: after "Not now" it asks once more, 7 days later,
+     and then never again. Never while notifications are on or switched off on purpose, and never in a normal browser
+     tab or on an iPhone. If Android blocks them, it says once how to allow them in the phone's settings.
+     PROMPT_KEY on this device: { n: times asked (2 = never again), at: when last asked }. */
+  const PROMPT_KEY = "welloby.pushprompt", PROMPT_AGAIN = 7 * 864e5;
+  function pushPromptDue(x) {   // no browser calls in here, so tests/push.test.js can run it
+    if (!x.inApp || !x.signedIn || x.declined) return "";
+    if (x.state !== "off" && x.state !== "blocked") return "";   // on already, not possible here, or not switched on on the server
+    const r = x.rec || { n: 0, at: 0 };
+    if (r.n >= 2 || (r.n === 1 && x.now - r.at < PROMPT_AGAIN)) return "";
+    return x.state === "blocked" ? "blocked" : "ask";
+  }
+  const promptRec = () => { try { const r = JSON.parse(store.get(PROMPT_KEY) || "null"); return r && typeof r.n === "number" ? r : null; } catch (e) { return null; } };
+  let prompted = false;
+  async function pushPrompt() {
+    if (prompted || !me || !document.documentElement.classList.contains("in-app") || /\/terms(\.html)?$/.test(location.pathname)) return;
+    const gate = $("[data-terms-gate]");
+    if (gate) { gate.addEventListener("close", () => setTimeout(pushPrompt, 600), { once: true }); return; }   // after the terms question, not on top of it
+    let state;
+    try { state = await pushState(); } catch (e) { return; }
+    const due = pushPromptDue({ inApp: true, signedIn: !!me, declined: store.get("welloby.pushask") === "1", state, rec: promptRec(), now: Date.now() });
+    if (!due || prompted || $("[data-terms-gate], [data-fb-box]")) return;
+    const d = document.createElement("dialog");
+    if (typeof d.showModal !== "function") return;
+    prompted = true;
+    const r = promptRec() || { n: 0, at: 0 };
+    store.set(PROMPT_KEY, JSON.stringify(due === "blocked" ? { n: 2, at: Date.now() } : { n: r.n + 1, at: Date.now() }));
+    const BLOCKED = `<p class="kicker">Notifications</p><h2 id="np-title">Notifications are blocked</h2>
+      <p>To allow them: open your phone's settings, tap Apps, tap Welloby and allow notifications. Then open Welloby again.</p>
+      <div class="terms-gate-acts"><button class="btn btn-lava" type="button" data-np-x>OK</button></div>`;
+    d.className = "terms-gate notch";
+    d.setAttribute("data-push-prompt", "");
+    d.setAttribute("aria-labelledby", "np-title");
+    d.innerHTML = due === "blocked" ? BLOCKED : `<p class="kicker">Notifications</p>
+      <h2 id="np-title">Get notified about new messages and replies?</h2>
+      <p>Welloby can tell you when someone writes to you or answers your thread. You can change this any time in Settings.</p>
+      <div class="terms-gate-acts"><button class="btn btn-lava" type="button" data-np-on>Turn on</button><button class="btn btn-line" type="button" data-np-x>Not now</button></div>`;
+    d.addEventListener("click", async e => {
+      const t = e.target.closest && e.target.closest("button");
+      if (!t) return;
+      if (t.hasAttribute("data-np-x")) { d.close(); return; }
+      if (!t.hasAttribute("data-np-on")) return;
+      store.set(PROMPT_KEY, JSON.stringify({ n: 2, at: Date.now() }));   // answered: never asked again
+      t.disabled = true;
+      let s;
+      try { s = await pushOn(); }   // first thing after the tap: Android's question has to come from the tap itself
+      catch (err) { d.close(); toast("Notifications couldn't be turned on. Try again in Settings."); return; }
+      if (s === "blocked") { d.innerHTML = BLOCKED; return; }
+      d.close();
+      toast(s === "on" ? "Notifications are on" : "Still off. You can turn them on in Settings.");
+    });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d);
+    d.showModal();
+  }
+  subs.add(u => { if (u) setTimeout(pushPrompt, 1200); });   // just after sign-in, or on the next visit for players already signed in
+
   /* ---------- Back in the Home Screen app ----------
      Opened from the Home Screen, Welloby has no browser bar, and an iPhone gives it no back swipe either, so while
      it runs as an app every page gets a Back button at the left of the top bar (not on the community start page,
@@ -795,7 +855,7 @@
     head, headURL, banner, bannerURL, parseBanner, bannerSpec, randomBanner, COLORS, PATTERNS, PATTERN_NAMES, REACT,
     who, ctag, badges, userHref, clanHref, hash32,
     TERMS, termsAccepted, acceptTerms,
-    push: { state: pushState, stateOf: pushStateOf, on: pushOn, off: pushOff, sync: pushSync, test: () => api("/push/test", { body: {} }), ios: IOS, standalone },
+    push: { state: pushState, stateOf: pushStateOf, promptDue: pushPromptDue, on: pushOn, off: pushOff, sync: pushSync, test: () => api("/push/test", { body: {} }), ios: IOS, standalone },
     backTo, feedback,
   };
 })();
