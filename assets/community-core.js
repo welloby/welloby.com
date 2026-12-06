@@ -289,7 +289,8 @@
   const promptRec = () => { try { const r = JSON.parse(store.get(PROMPT_KEY) || "null"); return r && typeof r.n === "number" ? r : null; } catch (e) { return null; } };
   let prompted = false;
   async function pushPrompt() {
-    if (prompted || !me || !document.documentElement.classList.contains("in-app") || /\/terms(\.html)?$/.test(location.pathname)) return;
+    const cl = document.documentElement.classList;   // the iPhone app ("ios-app" too) asks in the app itself (step 8)
+    if (prompted || !me || !cl.contains("in-app") || cl.contains("ios-app") || /\/terms(\.html)?$/.test(location.pathname)) return;
     const gate = $("[data-terms-gate]");
     if (gate) { gate.addEventListener("close", () => setTimeout(pushPrompt, 600), { once: true }); return; }   // after the terms question, not on top of it
     let state;
@@ -691,7 +692,7 @@
   /* ---------- terms: every member accepts the current terms once, on the account ----------
      The account keeps the version it accepted (account.terms), so signing in on a new phone doesn't ask again. This
      browser keeps it too, for visitors and for an API from before accounts kept it. */
-  const TERMS = { version: "2026-11-20", label: "20 November 2026", key: "welloby.terms", url: "terms.html" };
+  const TERMS = { version: "2026-12-06", label: "6 December 2026", key: "welloby.terms", url: "terms.html" };
   const termsAccepted = () => store.get(TERMS.key) === TERMS.version;
   const termsSaved = u => !!u && !!u.account && u.account.terms === TERMS.version;
   function acceptTerms() {

@@ -700,7 +700,7 @@
       </aside>
       <div class="post-main">
         <header class="post-top"><a class="post-when" href="#/t/${t.id}/${pageNo}?p=${p.id}">${when(p.created)}</a>${p.edited ? `<span class="post-edited" title="Edited ${esc(new Date(p.edited).toLocaleString("en-US"))}">edited</span>` : ""}${p.first ? '<span class="chip">Opening post</span>' : ""}</header>
-        <div class="post-body" data-body>${format(p.body)}</div>
+        <div class="post-body" data-body>${p.hidden ? `<p class="msg-gone">From a player you blocked. <button type="button" class="link" data-preveal>Show it</button></p><div class="post-hid" hidden>${format(p.body)}</div>` : format(p.body)}</div>
         <footer class="post-foot">
           <div class="reacts" role="group" aria-label="Reactions">${reacts}</div>
           <div class="post-acts">
@@ -708,6 +708,7 @@
             ${(mine || staff) && (!t.locked || staff) ? '<button type="button" data-edit>Edit</button>' : ""}
             ${mine || staff ? '<button type="button" data-del>Delete</button>' : ""}
             ${viewer && !mine ? '<button type="button" data-report>Report</button>' : ""}
+            ${viewer && !mine && !u.deleted ? `<button type="button" data-pblock>${p.hidden ? "Unblock" : "Block"}</button>` : ""}
           </div>
         </footer>
       </div>
@@ -778,6 +779,20 @@
       $("[data-reportform] input", art).focus();
     });
     on("click", "[data-cancelreport]", (e, b) => b.closest("form").remove());
+    on("click", "[data-preveal]", (e, b) => { const body = b.closest("[data-body]"); $(".post-hid", body).hidden = false; b.parentElement.remove(); });
+    // Block from a post: their posts fold away and their threads leave the lists; Unblock undoes it
+    on("click", "[data-pblock]", (e, b) => {
+      const p = postOf(b), name = p.user.name, unblock = !!p.hidden;
+      const act = () => busy(b, async () => {
+        try {
+          if (unblock) await api("/blocks/" + enc(name), { method: "DELETE" });
+          else await api("/blocks", { body: { name } });
+          toast(unblock ? name + " is unblocked" : name + " is blocked. You won't see their posts, and they can't message you.");
+          route();
+        } catch (err) { toast(err.message); }
+      });
+      if (unblock) act(); else twice(b, act, "Click again to block");
+    });
     on("submit", "[data-reportform]", (e, f) => busy($("button[type=submit]", f), async () => {
       if (!valid(f)) return;
       try { await api(`/posts/${postOf(f).id}/report`, { body: { reason: f.reason.value } }); f.outerHTML = '<p class="report-done">Thanks. The staff will look at it.</p>'; }
@@ -1808,7 +1823,8 @@
             ${u.tags.length ? `<ul class="tags">${u.tags.map(t => `<li>${esc(TAG_NAMES[t] || t)}</li>`).join("")}</ul>` : ""}
             ${mine ? `<p><a class="btn btn-line btn-s" href="#/settings?s=profile">${icon("i-edit")}Edit your profile</a></p>`
               : me() ? `<p class="pf-acts">${!d.my || d.my.canMessage ? `<button type="button" class="btn btn-lava btn-s" data-dm="${esc(u.name)}">${icon("i-chat")}Message</button>`
-                  : `<button type="button" class="btn btn-line btn-s" disabled aria-describedby="pf-why">${icon("i-lock")}Not taking messages</button>`}${inviteBtn}</p>
+                  : `<button type="button" class="btn btn-line btn-s" disabled aria-describedby="pf-why">${icon("i-lock")}Not taking messages</button>`}${inviteBtn}${d.my
+                  ? `<button type="button" class="btn btn-line btn-s${d.my.blocked ? "" : " btn-danger"}" data-pfblock>${d.my.blocked ? "Unblock" : "Block"}</button>` : ""}</p>
                 ${d.my && !d.my.canMessage && d.my.messageWhy ? `<p class="fine" id="pf-why">${esc(d.my.messageWhy)}</p>` : ""}${errBox()}`
               : `<p><a class="btn btn-line btn-s" href="#/login?next=${enc(location.hash)}">${icon("i-chat")}Sign in to message</a></p>`}
           </div>
@@ -1829,6 +1845,18 @@
           ${d.posts.length ? `<ul class="mini-list">${d.posts.map(p => `<li><a href="#/t/${p.thread.id}?p=${p.id}">${esc(plain(p.body, 140))}</a><small>in ${esc(p.thread.title)} \u00b7 ${ago(p.created)}</small></li>`).join("")}</ul>` : '<p class="muted">No posts yet.</p>'}</section>
       </div>`, u.name, () => countUp(app));
     on("click", "[data-dm]", (e, b) => busy(b, () => openChatWith(b.dataset.dm)));
+    on("click", "[data-pfblock]", (e, b) => {
+      const unblock = d.my.blocked;
+      const act = () => busy(b, async () => {
+        try {
+          if (unblock) await api("/blocks/" + enc(u.name), { method: "DELETE" });
+          else await api("/blocks", { body: { name: u.name } });
+          toast(unblock ? u.name + " is unblocked" : u.name + " is blocked. You won't see their posts, and they can't message you.");
+          route();
+        } catch (err) { formErr(b.closest(".pf-id"), err); }
+      });
+      if (unblock) act(); else twice(b, act, "Click again to block");
+    });
     on("click", "[data-pfinvite]", (e, b) => busy(b, async () => {
       try {
         const r = await api(`/clans/${enc(myClan.tag)}/invites/${enc(u.name)}`, { body: {} });
@@ -1959,7 +1987,7 @@
       try { const r = await api("/chats", { body: { title: f.title.value, members } }); go("#/messages/" + r.id); } catch (err) { formErr(f, err); }
     }));
     // shown where notifications can be turned on and aren't yet, until the player hides it; the asking itself happens in Settings
-    if (store.get("welloby.pushask") !== "1") {
+    if (store.get("welloby.pushask") !== "1" && !document.documentElement.classList.contains("ios-app")) {
       WC.push.state().then(s => { const slot = $("[data-pushask]", app); if (!stale() && slot && (s === "off" || s === "ios-install")) slot.outerHTML = pushAsk(s); });
     }
     on("click", "[data-pushaskx]", (e, b) => { store.set("welloby.pushask", "1"); b.closest("[data-pushask]").remove(); });
@@ -2222,7 +2250,11 @@
   const NOTIFY_KINDS = [["dm", "Private messages"], ["group", "Group chats"], ["clan", "Clan chat"], ["reply", "Replies to my threads"], ["invites", "Clan invites and news"]];   // worker.js NOTIFY
   // the browser can keep a community-core.js from before notifications for a few minutes after an upload: the card then says they aren't on yet
   if (!WC.push) WC.push = { ios: false, standalone: () => false, state: async () => "server-off", sync: async () => {} };
+  /* The iPhone app (step 8): the app sets its own notifications, so the browser's switch, its Home Screen steps and the
+     inbox nudge are left out there; the five kinds stay, for every device. */
+  const iosApp = () => document.documentElement.classList.contains("ios-app");
   function pushCard(state, a) {
+    if (iosApp()) return `<p class="fine">Notifications for this iPhone are set in the app.</p>${kindsForm(a)}`;
     const ios = WC.push.ios;
     const others = (a.pushDevices || 0) - (state === "on" ? 1 : 0);
     const words = {
@@ -2241,12 +2273,13 @@
         <p class="form-acts"><button type="button" class="btn btn-ink" data-pushtest>Send a test</button><button type="button" class="btn btn-line" data-pushoff>Turn off</button></p>`,
     }[state] || "";
     const also = others > 0 ? `<p class="fine">${state === "on" ? "Also on" : "On"} for ${plural(others, "other device")}.</p>` : "";
-    const kinds = state === "on" || a.pushDevices > 0 ? `<form class="form" data-kinds><h3 class="mini">Tell me about</h3>
-        ${NOTIFY_KINDS.map(([v, l]) => `<label class="fld-check"><input type="checkbox" name="notify" value="${v}"${(a.notify || []).includes(v) ? " checked" : ""}><span>${l}</span></label>`).join("")}
-        <p class="fine">This is for every device where your notifications are on. Muted chats stay quiet.</p>
-        ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">Save</button></p></form>` : "";
+    const kinds = state === "on" || a.pushDevices > 0 ? kindsForm(a) : "";
     return words + also + kinds;
   }
+  const kindsForm = a => `<form class="form" data-kinds><h3 class="mini">Tell me about</h3>
+        ${NOTIFY_KINDS.map(([v, l]) => `<label class="fld-check"><input type="checkbox" name="notify" value="${v}"${(a.notify || []).includes(v) ? " checked" : ""}><span>${l}</span></label>`).join("")}
+        <p class="fine">This is for every device where your notifications are on. Muted chats stay quiet.</p>
+        ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">Save</button></p></form>`;
   // placed like the getting-started bar, between the page title and the page, so it gets that bar's spacing
   const pushAsk = state => `<div class="startbar wrap" data-pushask>
       <p class="startbar-t"><b>Notifications</b><small>${state === "ios-install" ? "On iPhone, add Welloby to your Home Screen" : "Know when someone writes to you"}</small></p>
@@ -2308,10 +2341,17 @@
     google: { name: "Google", svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' },
     discord: { name: "Discord", svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>' },
     facebook: { name: "Facebook", svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>' },
+    apple: { name: "Apple", svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>' },
   };
+  /* The iPhone app (its web view says "WellobyApp-iOS" in the user agent) can't finish Apple's sign-in page, which
+     opens in Safari, so Apple's button is left out there. Google, Discord and Facebook go too (step 8, 2026-12-06):
+     Apple asks for Sign in with Apple wherever other sites' sign-ins are offered. So there the app signs in with a
+     name and password only, and every "one tap with ..." offer is gone with the buttons. A connected account still
+     shows in Settings, where it can be disconnected. */
+  const inIphoneApp = () => /WellobyApp-iOS\//.test(navigator.userAgent || "");
   const KEY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12 20 3m-3.5 3.5 2.5 2.5m-5.5.5 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-  const providers = () => (health().providers || []).filter(p => BRANDS[p]);
+  const providers = () => inIphoneApp() ? [] : (health().providers || []).filter(p => BRANDS[p]);
   const brandName = p => (BRANDS[p] || { name: "that site" }).name;
 
   function socialButtons(mode, label) {
@@ -2446,6 +2486,7 @@
           <label class="fld"><span>Nickname, in-game name or email</span><input name="name" autocomplete="username" required maxlength="254" spellcheck="false" autocapitalize="off"></label>
           <label class="fld"><span>Password</span>${pwBox("password", "current-password", "required")}</label>
           <p class="fld-aside"><a href="#/forgot">Forgot your password?</a></p>
+          ${inIphoneApp() ? '<p class="fine" data-nopass><b>Made your account with Google, Discord, Facebook or Apple?</b> The app signs in with a password only. On welloby.com, sign in the way you did before, open Settings, then Set a password. Then sign in here with your name and that password.</p>' : ""}
           ${errBox()}
           <button class="btn btn-lava btn-l" type="submit">Sign in</button>
           <p class="authalt">New here? <a href="#/register${next ? "?next=" + enc(next) : ""}">Create an account</a></p>
@@ -2527,7 +2568,7 @@
     }));
   });
 
-  /* back from Google, Discord or Facebook: sign in, finish a new account, or say what went wrong */
+  /* back from Google, Discord, Facebook or Apple: sign in, finish a new account, or say what went wrong */
   page(/^\/auth$/, async (m, q, stale) => {
     const fresh = q.get("t"), e = q.get("e"), p = q.get("p");
     if (fresh || e) forget("/auth");
@@ -2796,7 +2837,7 @@
     const SECS = [
       ["profile", "Profile", "Face, in-game name, bio and playstyle"],
       health().link && ["prove", "Prove my in-game name", u.verified && u.ign ? "Proven: " + u.ign : "Get a code, then type it in the game"],
-      ["email", "Email", a.email ? a.email + (a.emailVerified ? "" : " (not confirmed)") : "Not added yet"],
+      ["email", "Email", a.appleMailOff ? "Apple isn't forwarding emails: add another" : a.email ? a.email + (a.emailVerified ? "" : " (not confirmed)") : "Not added yet"],
       ["recovery", "Recovery email", a.recovery || "Optional second address"],
       ["signin", "Sign-in methods", "Password and other sites you sign in with"],
       ["password", a.hasPassword ? "Change password" : "Set a password", a.mustChange ? "Pick your own password now" : "Changing it signs you out everywhere else"],
@@ -2844,6 +2885,7 @@
             ${a.pendingEmail ? `<div class="pending"><p class="acct-line"><b>${esc(a.pendingEmail)}</b><span class="chip chip-warn">Waiting for confirmation</span></p>
               <p class="fine">Open the link we sent there. ${a.email && a.emailVerified ? "Until then your email stays " + esc(a.email) + "." : "It becomes your email when you do."}${mailOn ? ' <button type="button" class="link" data-resend="change">Send the link again</button>' : ""} <button type="button" class="link" data-dropchange>Cancel the change</button></p></div>` : ""}
             ${a.emailBlocked ? '<p class="mail-note">Confirm your email to post, send messages and use clans again.</p>' : ""}
+            ${a.appleMailOff ? `<p class="mail-note" data-applemail>Apple isn't forwarding Welloby's emails to your hidden Apple address, so confirmation and password reset emails can't reach you. Add another email here, or turn forwarding back on in your Apple Account settings.</p>` : ""}
             <label class="fld"><span>${a.email ? "Change it to" : "Your email"}</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" spellcheck="false" autocapitalize="off"></label>
             ${a.hasPassword ? '<label class="fld"><span>Your password <small>to show it\'s you</small></span><input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>' : ""}
             ${errBox()}<p class="form-acts"><button class="btn btn-ink" type="submit">${a.email ? "Change email" : "Add email"}</button></p>
@@ -2860,7 +2902,7 @@
               <li><span class="lk-ico is-pass">${KEY_ICON}</span><div><b>Password</b><small>${a.hasPassword ? "Set. Sign in with your name or email." : "Not set yet. Add one below."}</small></div></li>
               ${rows.map(linkedRow).join("")}
             </ul>
-            <p class="fine">${ps.length ? "Connect one and you can sign in with a single click. The other site never sees your Welloby password." : "Signing in with another site isn't switched on yet."}</p>
+            <p class="fine">${inIphoneApp() ? "In the iPhone app you sign in with your name or email and your password." : ps.length ? "Connect one and you can sign in with a single click. The other site never sees your Welloby password." : "Signing in with another site isn't switched on yet."}</p>
           </div>
           <form class="card form" data-password id="ppassword" novalidate${sec("password")}><h2>${a.hasPassword ? "Change password" : "Set a password"}</h2>
             ${a.mustChange ? '<p class="mail-note">You signed in with a temporary password from the staff. Pick your own now. Type the temporary one as your current password.</p>' : ""}
@@ -2887,7 +2929,7 @@
     const paintBlocks = list => {
       const box = $("[data-blocks]", app);
       if (box) box.innerHTML = list.length ? `<ul class="chat-members">${list.map(p => `<li>${who(p, 24, { badges: false })}<button type="button" class="link" data-unblock="${esc(p.name)}">Unblock</button></li>`).join("")}</ul>`
-        : '<p class="muted">Nobody. Block someone from your chat with them.</p>';
+        : '<p class="muted">Nobody. You can block a player from their profile, a post or your chat with them.</p>';
     };
     api("/blocks").then(r => { if (!stale()) paintBlocks(r.blocked); }).catch(() => paintBlocks([]));
     const PUSH_FAIL = "Notifications couldn't be turned on. Check your connection and try again.";
@@ -3318,7 +3360,7 @@
       { g: "Community", t: "List your server", s: "List it, verify it, reward voters", k: "add server list my server votifier", run: () => go("#/servers/new") },
       { g: "Community", t: "Why list here", s: "For server owners: free, ranked by votes, vote rewards", k: "owner owners why list server badge vote link ranking", run: () => go("#/servers/why") },
       { g: "Community", t: "Search the forum", s: "Threads and posts", k: "search forum find", run: () => go("#/search") },
-      { g: "Community", t: "Your settings", s: "Profile, email, password, sign-in methods", k: "settings profile account password email recovery google discord facebook", run: () => go("#/settings") },
+      { g: "Community", t: "Your settings", s: "Profile, email, password, sign-in methods", k: "settings profile account password email recovery google discord facebook apple", run: () => go("#/settings") },
     ]));
   route();
 })();

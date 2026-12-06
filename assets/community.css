@@ -561,7 +561,8 @@ h1 .tr-flag .i{width:.5em;height:.5em;margin-right:.15em}
 .staff .fb-text{overflow-wrap:anywhere}
 /* the notice for visitors who aren't signed in (termsBar in community-core.js): between the back-to-top
    button on the left and Ask kevzy on the right, and above both on a phone */
-/* sign-in with Google, Discord, Facebook: each in its own colours, as their guidelines ask */
+/* sign-in with Google, Discord, Facebook, Apple: each in its own colours, as their guidelines ask
+   (Apple on the light sign-in card: white with an outline and a black logo and text, the owner's pick 2026-12-06) */
 .social-in{display:grid;gap:8px}
 .btn-social{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:10px 16px;border:1px solid transparent;font:600 15.5px/1.2 var(--body);cursor:pointer;transition:filter .15s,transform .15s}
 .btn-social svg{width:20px;height:20px;flex:none}
@@ -572,6 +573,7 @@ h1 .tr-flag .i{width:.5em;height:.5em;margin-right:.15em}
 .btn-social.is-google{background:#fff;color:#1f1f1f;border-color:#747775}
 .btn-social.is-discord{background:#5865f2;color:#fff}
 .btn-social.is-facebook{background:#1877f2;color:#fff}
+.btn-social.is-apple{background:#fff;color:#000;border-color:#747775}
 .or-line{display:flex;align-items:center;gap:12px;margin:2px 0;font-size:13.5px;font-weight:600;color:var(--ink-soft)}
 .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--bone-rule)}
 .pw{position:relative;display:block}
@@ -603,6 +605,7 @@ h1 .tr-flag .i{width:.5em;height:.5em;margin-right:.15em}
 .lk-ico svg{width:20px;height:20px}
 .lk-ico.is-discord{background:#5865f2;color:#fff}
 .lk-ico.is-facebook{background:#1877f2;color:#fff}
+.lk-ico.is-apple{background:#fff;color:#000}
 .lk-ico.is-pass{background:var(--ink);color:var(--bone);border:1px solid var(--stone)}
 /* the in-game name next to the nickname */
 .pcard-ign{display:block;font:500 12.5px/1.3 var(--mono);color:var(--ash);overflow-wrap:anywhere}
