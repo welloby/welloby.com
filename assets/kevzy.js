@@ -1,7 +1,8 @@
-/* kevzy: the site's help bot. Matches questions against assets/kevzy-kb.js entirely in the browser, with no AI service.
-   While the site's "listen" switch is off (config.json), nothing typed leaves the page. While it is on, two things go
-   to the staff desk so the answers can get better, both without a name or an account: a Yes or No under an answer
-   (the topic only), and a question it had no answer to (the question only). The engine also runs under Node for tests. */
+/* kevzy: the site's help bot, with no AI service. The community API answers from this same file and kevzy-kb.js
+   (api/make-kevzy.mjs builds them into the API) and saves every question and answer: a signed-in player's in their
+   Kevzy chat in Messages, a visitor's with no name. If the API can't be reached, this page answers by itself and nothing
+   is saved. While the site's "listen" switch is on (config.json), a Yes or No under an answer also goes to the staff
+   desk with no name (the topic only). The engine also runs under Node, for the tests and the API. */
 (function () {
   "use strict";
   var G = typeof window !== "undefined" ? window : globalThis;
@@ -307,7 +308,7 @@
     '<div class="kz-nudge" hidden><span>Questions about the server? Ask me.</span><button type="button" class="kz-nudge-x" aria-label="Dismiss">\u00d7</button></div>' +
     '<button type="button" class="kz-launch" aria-expanded="false" aria-controls="kz-panel">' + face() + '<span class="kz-launch-t">Ask ' + NAME + '</span></button>' +
     '<section class="kz-panel" id="kz-panel" role="dialog" aria-modal="false" aria-labelledby="kz-title" hidden>' +
-      '<div class="kz-head">' + face() + '<div><h2 id="kz-title">' + NAME + '</h2><p>Help bot. Answers come from this site.</p></div>' +
+      '<div class="kz-head">' + face() + '<div><h2 id="kz-title">' + NAME + '</h2><p>Help bot. Your questions are saved to improve answers.</p></div>' +
       '<button type="button" class="kz-close" aria-label="Close the chat"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>' +
       '<div class="kz-log" role="log" aria-live="polite" aria-label="Conversation"></div>' +
       '<div class="kz-form"><label class="sr-only" for="kz-input">Ask ' + NAME + ' a question</label>' +
@@ -429,23 +430,83 @@
     });
     row.append(wrap); scrollLog();
   }
+  /* ---- the server: Kevzy answers from the community API, which saves every question and answer (a signed-in
+     player's in their Kevzy chat in Messages, a visitor's with no name). If the API can't be reached, the answer comes
+     from this page as before, and nothing is saved. ---- */
+  var API = String((W.community && W.community.api) || "/api").replace(/\/+$/, "");
+  function inApp() { return document.documentElement.classList.contains("in-app"); }
+  function session() { try { return localStorage.getItem("welloby.session") || ""; } catch (e) { return ""; } }
+  function call(path, opts, tk) {
+    var h = { "content-type": "application/json" };
+    if (tk) h.authorization = "Bearer " + tk;
+    return fetch(API + path, { method: opts.method || "GET", headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: "omit", cache: "no-store" });
+  }
+  // { answer } from the server, { error } when it said no (too fast, too long), or null: answer here instead
+  function askServer(q) {
+    if (W.preview || typeof fetch !== "function") return Promise.resolve(null);
+    var tk = session(), body = { q: q, app: inApp() };
+    // a session that ended elsewhere isn't sent again as a visitor's (that copy could never be cleared): 401 answers here
+    var sent = call("/kevzy/ask", { method: "POST", body: body }, tk).then(function (res) {
+      return res.json().then(function (d) {
+        if (res.ok && d && d.answer) return d;
+        // a visitor on a busy shared network (a school, a phone carrier) over its limit: answered here, not saved.
+        // "Kevzy is resting" (the whole day's limit, the owner's choice) is still said.
+        if (!tk && res.status === 429 && !/resting/i.test((d && d.error) || "")) return null;
+        return res.status === 429 || res.status === 400 ? { error: (d && d.error) || "Try that again in a moment." } : null;
+      }, function () { return null; });
+    }).catch(function () { return null; });
+    var slow = new Promise(function (done) { setTimeout(function () { done(null); }, 6000); });
+    return Promise.race([sent, slow]);
+  }
   function reply(text) {
-    var v = vars(), r = ask(text, v);
-    if (document.documentElement.classList.contains("in-app")) r = forApp(r);
+    var v = vars(), t0 = Date.now();
     var typing = bubble("bot kz-typing", '<span class="kz-dots" aria-label="' + NAME + ' is typing"><i></i><i></i><i></i></span>');
     busy = true;
-    var wait = reduced ? 120 : Math.min(1100, 320 + fill(r.text, v).length * 9);
-    setTimeout(function () {
-      typing.remove();
-      var row = bubble("bot", rich(fill(r.text, v)));
-      actions(row, r.act, v);
-      if (r.id === "fallback") tell({ question: String(text).replace(/\s+/g, " ").trim().slice(0, 200) });
-      else helped(row, r.id);
-      chips(r.next);
-      busy = false;
-      if (r.auto === "roll") run("roll");
-      if (queued.length) reply(queued.shift());
-    }, wait);
+    askServer(text).then(function (srv) {
+      var r;
+      if (srv && srv.answer) r = { id: srv.answer.topic, text: srv.answer.tpl, act: srv.answer.act, next: srv.answer.next, auto: srv.answer.auto, saved: true };
+      else if (srv && srv.error) r = { id: "error", text: srv.error, act: [], next: [] };
+      else { r = ask(text, v); if (inApp()) r = forApp(r); }
+      var wait = Math.max(0, (reduced ? 120 : Math.min(1100, 320 + fill(r.text, v).length * 9)) - (Date.now() - t0));
+      setTimeout(function () {
+        typing.remove();
+        var row = bubble("bot", rich(fill(r.text, v)));
+        actions(row, r.act, v);
+        // the server keeps the questions it had no answer to; an answer made here tells the staff as before
+        if (r.id === "fallback") { if (!r.saved) tell({ question: String(text).replace(/\s+/g, " ").trim().slice(0, 200) }); }
+        else if (r.id !== "error") helped(row, r.id);
+        chips(r.next);
+        busy = false;
+        if (r.auto === "roll") run("roll");
+        if (queued.length) reply(queued.shift());
+      }, wait);
+    });
+  }
+  /* a signed-in player's saved Kevzy chat, put above the greeting the first time the bubble opens (the last 20 messages) */
+  function history() {
+    var tk = session();
+    if (!tk || W.preview || typeof fetch !== "function") return;
+    var get = function (path) { return call(path, {}, tk).then(function (res) { if (!res.ok) throw res.status; return res.json(); }); };
+    get("/chats/bot").then(function (b) {
+      return get("/chats/" + b.id).then(function (d) {
+        var msgs = (d.messages || []).filter(function (m) { return !m.deleted; }).slice(-20);
+        if (!msgs.length) return;
+        var v = vars(), first = log.firstChild;
+        var put = function (el) { log.insertBefore(el, first); };
+        msgs.forEach(function (m) {
+          var row = document.createElement("div");
+          row.className = "kz-msg kz-" + (m.bot ? "bot" : "me") + " kz-old";
+          row.innerHTML = '<div class="kz-bubble">' + (m.bot ? rich(m.body) : esc(m.body)) + "</div>";
+          put(row);
+          if (m.bot && m.act && m.act.length) actions(row, m.act, v);
+        });
+        var note = document.createElement("p");
+        note.className = "kz-saved";
+        note.innerHTML = 'Saved in your Kevzy chat. <a href="community.html#/messages/' + b.id + '">Open it in Messages</a> to see it all or clear it.';
+        put(note);
+        scrollLog();
+      });
+    }).catch(function () { /* the greeting is enough */ });
   }
   function send(text) {
     text = String(text || "").trim().slice(0, 200);
@@ -462,6 +523,7 @@
     var row = bubble("bot", rich(fill("yo, i'm {name}. ask me anything about welloby: joining, rules, hacks, money, the map, or this website's accounts and clans. i also do nether coords and travel times.", v)));
     actions(row, [["Copy {ip}", "copy:{ip}"]], v);
     chips(["how do i join", "is it cracked", "what are the rules", "how do i join a clan"]);
+    history();
   }
   function open(question) {
     if (panel.hidden) {

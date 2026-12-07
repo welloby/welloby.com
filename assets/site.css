@@ -877,6 +877,12 @@ html:not(.js) .ed-panel+.ed-panel{margin-top:16px;padding-top:8px;border-top:1px
   .bigbtn{min-height:72px;padding-block:12px}
   .first-pic{height:clamp(320px,56vh,440px)}
 }
+/* phones: the home h1's small line (2 lines here) costs about 40px, so the painting band is thinner and the Java Copy
+   and both big buttons stay above the Terms strip on a first visit (390 x 844). Short screens below keep their own bands. */
+@media (max-width:599px){
+  .first-pic{height:44px}
+  .first-say{margin-top:6px}
+}
 /* short phone screens (Safari shows about 664 of an iPhone's 844 px): the two big buttons move under the sentence, one
    line each, so Sign in, both big buttons and the Java Copy are above the Terms strip. The keyboard still meets the
    address card first (the page order is unchanged). */
@@ -1280,3 +1286,14 @@ html:has(.menu[open]) .toast{top:auto;bottom:calc(12px + env(safe-area-inset-bot
 .in-app [data-tipjar], .in-app a[href*="#donate"], .in-app li:has(> a[href*="#donate"]), .in-app a[href*="ko-fi.com"],
 .in-app a[href*="paypal."], .in-app a[href*="buymeacoffee.com"] { display: none !important; }
 .in-app .support { grid-template-columns: 1fr; }
+
+
+/* The home page h1's small line above the slogan (the owner chose it, 2026-12-07): the words people search for
+   ("Minecraft anarchy server", Java and Bedrock) in the heading itself, the slogan unchanged under it. */
+.slogan>span.slogan-kick{display:block;margin-bottom:8px;font:700 13px/1.35 var(--body);text-transform:none;letter-spacing:.01em;color:var(--bone);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+@media (min-width:960px){.slogan>span.slogan-kick{margin-bottom:14px;font-size:16px}}
+@media (max-width:599px){.slogan>span.slogan-kick{margin-bottom:6px}}
+/* kevzy: a signed-in player's saved chat above the greeting, and where to find all of it */
+.kz-saved{margin:2px 0 4px;font-size:12.5px;line-height:1.4;color:var(--ash);text-align:center}
+.kz-saved a{color:var(--lava-hot)}
+.kz-old .kz-bubble{opacity:.86}

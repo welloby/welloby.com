@@ -43,6 +43,7 @@
   const SRV = /^\/(servers(\/new|\/why)?|s\/\d+(\/edit|\/vote)?)\/?$/, ACCOUNT = /^\/(login|register|forgot|reset|verify|auth|welcome|undo-email)$/;
   const isStaff = () => !!me() && me().role !== "player";
   const inAppNow = () => document.documentElement.classList.contains("in-app");
+  /* Google's official badge, unchanged (the owner, 2026-12-06): never inside the apps (site.css hides it there too) */
 
   /* ---------- views and events ---------- */
   let seq = 0, handlers = {}, timers = [];
@@ -1931,15 +1932,42 @@
     catch (err) { toast(err.status === 401 ? "Sign in to send messages." : err.message); }
   }
   const many = n => (n > 99 ? "99+" : String(n));
+  /* Kevzy, the help bot: the same little face as the bubble on the home page */
+  const kevzyFace = size => `<svg class="kz-face kz-face-chat" style="--s:${size}px" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges">` +
+    '<rect width="8" height="8" fill="#ff6a1f"/><rect y="0" width="8" height="2" fill="#c2371a"/>' +
+    '<rect x="1" y="3" width="2" height="2" fill="#f3ecdb"/><rect x="5" y="3" width="2" height="2" fill="#f3ecdb"/>' +
+    '<rect x="2" y="4" width="1" height="1" fill="#171614"/><rect x="6" y="4" width="1" height="1" fill="#171614"/>' +
+    '<rect x="3" y="6" width="2" height="1" fill="#171614"/></svg>';
+  /* a button under a Kevzy answer ([label, action] as in kevzy-kb.js). The home page's tools (the map, games, planner)
+     open there; the Google Play app never gets a payment button (the API leaves those out for it too). */
+  function kevzyAct(a) {
+    const [label, act] = a, kind = String(act).split(":")[0], arg = String(act).slice(kind.length + 1);
+    const link = (href, ext) => `<a class="kz-act" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`;
+    if (kind === "copy") return `<button type="button" class="kz-act" data-kzcopy="${esc(arg)}">${esc(label)}</button>`;
+    if (kind === "url") return /^https?:\/\//.test(arg) ? link(arg, true) : "";
+    if (kind === "page") return link(arg);
+    if (kind === "donate") return inAppNow() ? "" : link("index.html#donate");
+    if (kind === "go") return link("index.html" + arg);
+    if (kind === "contact") return link("index.html#contact");
+    if (kind === "map" || kind === "roll") return link("index.html#map");
+    if (kind === "goto") { const [x, z] = arg.split(","); return link(`index.html#map-x${x}-z${z}`); }
+    if (kind === "game") return link("index.html#games");
+    if (kind === "planner") return link("index.html#planner");
+    if (kind === "ask") return `<button type="button" class="kz-act" data-kzask="${esc(arg)}">${esc(label)}</button>`;
+    if (kind === "feedback") return WC.feedback ? `<button type="button" class="kz-act" data-kzfeedback>${esc(label)}</button>` : "";
+    return "";
+  }
   function chatPic(ch, size) {
+    if (ch.kind === "bot") return kevzyFace(size);
     if (ch.kind === "dm") return head(ch.with, size);
     if (ch.kind === "clan" && ch.clan) return banner(ch.clan.banner, "bnr-s", ch.clan.name + " banner");
     return `<span class="grp-pic" style="--s:${size}px">${icon("i-users")}</span>`;
   }
   function chatRow(ch) {
     const last = ch.last;
-    const said = last ? (last.mine ? "You: " : ch.kind !== "dm" ? last.by + ": " : "") + (last.text ? plain(last.text, 90) : "Message deleted") : "No messages yet";
-    const kind = ch.kind === "group" ? '<span class="chip">Group</span>' : ch.kind === "clan" ? '<span class="chip">Clan</span>' : "";
+    const said = last ? (last.mine ? "You: " : ch.kind !== "dm" ? last.by + ": " : "") + (last.text ? plain(last.text, 90) : "Message deleted")
+      : ch.kind === "bot" ? "Help bot. Ask me anything about the server." : "No messages yet";
+    const kind = ch.kind === "group" ? '<span class="chip">Group</span>' : ch.kind === "clan" ? '<span class="chip">Clan</span>' : ch.kind === "bot" ? '<span class="chip chip-bot">Bot</span>' : "";
     return `<li><a class="chatrow${ch.unread ? " is-unread" : ""}" href="#/messages/${ch.id}">
       <span class="chatrow-pic">${chatPic(ch, 44)}</span>
       <span class="chatrow-main"><span class="chatrow-name"><b>${esc(ch.title)}</b>${kind}${ch.muted ? '<span class="chip">Muted</span>' : ""}</span><small>${esc(said)}</small></span>
@@ -2033,6 +2061,7 @@
       // a line from Welloby itself (who joined the clan): a note in the middle, nothing to report or delete
       if (msg.system || (msg.user && msg.user.system)) return `${day0}<li class="msg msg-sys" id="m${msg.id}" data-mid="${msg.id}"><p>${esc(msg.body)} <time datetime="${new Date(msg.at).toISOString()}">${clock(msg.at)}</time></p></li>`;
       const mine = msg.user.id === u.id;
+      if (ch.kind === "bot") return kevzyMsg(msg, mine, day0);
       const cont = !!prev && !prev.system && prev.user.id === msg.user.id && msg.at - prev.at < 5 * 60e3 && dayOf(prev.at) === dayOf(msg.at);
       const day = !prev || dayOf(prev.at) !== dayOf(msg.at) ? `<li class="msg-day"><span>${esc(dayName(msg.at))}</span></li>` : "";
       const text = msg.deleted ? '<p class="msg-gone">Message deleted</p>'
@@ -2046,11 +2075,24 @@
           <div class="msg-text">${text}</div>
           <p class="msg-meta"><time datetime="${new Date(msg.at).toISOString()}" title="${esc(when(msg.at))}">${clock(msg.at)}</time>${acts}</p></div></li>`;
     }
+    /* the Kevzy chat: the player's questions and Kevzy's answers, with the answer's buttons and follow-up questions.
+       Nothing in it is deleted or reported one by one: Clear chat empties it. */
+    function kevzyMsg(msg, mine, day0) {
+      const time = `<p class="msg-meta"><time datetime="${new Date(msg.at).toISOString()}" title="${esc(when(msg.at))}">${clock(msg.at)}</time></p>`;
+      if (mine) return `${day0}<li class="msg mine" id="m${msg.id}" data-mid="${msg.id}"><div class="msg-b"><div class="msg-text">${format(msg.body)}</div>${time}</div></li>`;
+      const acts = (msg.act || []).map(kevzyAct).filter(Boolean).join("");
+      const next = (msg.next || []).slice(0, 4).map(q => `<button type="button" class="kz-chip" data-kzask="${esc(q)}">${esc(q)}</button>`).join("");
+      return `${day0}<li class="msg msg-kz" id="m${msg.id}" data-mid="${msg.id}"><span class="msg-head">${kevzyFace(32)}</span>
+        <div class="msg-b"><p class="msg-who">Kevzy <span class="chip chip-bot">Bot</span></p><div class="msg-text">${format(msg.body)}</div>
+          ${acts ? `<div class="kz-acts">${acts}</div>` : ""}${time}${next ? `<div class="kz-chips">${next}</div>` : ""}</div></li>`;
+    }
     const listHTML = list => list.map((x, i) => msgHTML(x, list[i - 1])).join("");
-    const sub = ch.kind === "dm" ? (ch.with.deleted ? "Deleted their account" : `<a href="${WC.userHref(ch.with)}">View profile</a>${ch.with.clan ? ctag(ch.with.clan) : ""}`)
+    const sub = ch.kind === "bot" ? "Help bot. Answers come from welloby.com. Saved until you clear the chat."
+      : ch.kind === "dm" ? (ch.with.deleted ? "Deleted their account" : `<a href="${WC.userHref(ch.with)}">View profile</a>${ch.with.clan ? ctag(ch.with.clan) : ""}`)
       : ch.kind === "clan" ? (ch.clan ? `<a href="#/c/${enc(ch.clan.tag)}">[${esc(ch.clan.tag)}]</a> \u00b7 ${plural(ch.count, "member")}` : "")
       : `${plural(ch.count, "person", "people")}${ch.owner ? " \u00b7 you run it" : ""}`;
-    const acts = [`<button type="button" class="btn btn-line btn-s" data-mute aria-pressed="${ch.muted}">${ch.muted ? "Unmute" : "Mute"}</button>`];
+    const acts = ch.kind === "bot" ? ['<button type="button" class="btn btn-line btn-s btn-danger" data-clearchat>Clear chat</button>']
+      : [`<button type="button" class="btn btn-line btn-s" data-mute aria-pressed="${ch.muted}">${ch.muted ? "Unmute" : "Mute"}</button>`];
     if (ch.kind === "group") acts.unshift(`<button type="button" class="btn btn-line btn-s" data-people aria-expanded="false">${icon("i-users")}People</button>`), acts.push('<button type="button" class="btn btn-line btn-s btn-danger" data-leavechat>Leave</button>');
     if (ch.kind === "dm" && !ch.with.deleted) acts.push(`<button type="button" class="btn btn-line btn-s${ch.blocked ? "" : " btn-danger"}" data-block>${ch.blocked ? "Unblock" : "Block"}</button>`, '<button type="button" class="btn btn-line btn-s" data-hidechat>Hide chat</button>');
     const closed = ch.kind !== "dm" ? "" : ch.with.deleted ? "This player deleted their account, so the chat is closed."
@@ -2071,12 +2113,14 @@
           ${people}
           ${d.more ? '<p class="chat-older"><button type="button" class="btn btn-line btn-s" data-older>Show older messages</button></p>' : ""}
           <ol class="msglist" data-list>${listHTML(msgs)}</ol>
-          <p class="chat-empty muted" data-emptychat${msgs.length ? " hidden" : ""}>No messages yet. Say hello.</p>
+          ${ch.kind === "bot" ? `<div class="chat-empty kz-empty" data-emptychat${msgs.length ? " hidden" : ""}><p class="muted">I'm Kevzy, the help bot. Ask me anything about Welloby: joining, rules, hacks, the map, or this website's accounts and clans.</p>
+            <div class="kz-chips">${["how do i join", "is it cracked", "what are the rules", "how do i join a clan"].map(q => `<button type="button" class="kz-chip" data-kzask="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`
+            : `<p class="chat-empty muted" data-emptychat${msgs.length ? " hidden" : ""}>No messages yet. Say hello.</p>`}
           <p class="chat-newpill" data-newpill hidden><button type="button" class="btn btn-lava btn-s" data-jump>New messages</button></p>
         </div></div>
         ${closed ? `<div class="chat-send chat-closed"><div class="wrap"><p class="muted">${closed}</p></div></div>`
           : `<form class="chat-send" data-send><div class="wrap chat-send-in"><label class="sr-only" for="msgbody">Your message</label>
-            <textarea id="msgbody" name="body" rows="1" maxlength="2000" required placeholder="Message ${esc(ch.kind === "clan" ? "your clan" : ch.title)}" data-composer></textarea>
+            <textarea id="msgbody" name="body" rows="1" maxlength="${ch.kind === "bot" ? 200 : 2000}" required placeholder="${ch.kind === "bot" ? "Ask Kevzy about the server" : "Message " + esc(ch.kind === "clan" ? "your clan" : ch.title)}" data-composer></textarea>
             <button class="btn btn-lava" type="submit" aria-label="Send">${icon("i-send")}<span>Send</span></button></div></form>`}
       </div>`, ch.title);
     const box = $("[data-scroll]", app), list = $("[data-list]", app);
@@ -2129,8 +2173,9 @@
       if (stale()) { chatKick = null; return; }
       if (document.hidden) { plan(); return; }
       try {
-        const r = await api(`/chats/${ch.id}?after=${lastId}&since=${since}`);
+        const r = await api(`/chats/${ch.id}?after=${lastId}&since=${since}${ch.kind === "bot" && msgs.length ? "&first=" + msgs[0].id : ""}`);
         if (stale()) return;
+        if (r.cleared) { route(); return; }   // Kevzy's chat was cleared on another device
         since = r.now;
         const near = nearBottom();
         if (add(r.messages)) {
@@ -2165,9 +2210,9 @@
       if (!text) return;
       busy($("button[type=submit]", f), async () => {
         try {
-          const r = await api(`/chats/${ch.id}/messages`, { body: { body: text } });
+          const r = await api(`/chats/${ch.id}/messages`, { body: ch.kind === "bot" ? { body: text, app: inAppNow() } : { body: text } });
           f.body.value = ""; grow(f.body);
-          add([r.message], true);
+          add(r.reply ? [r.message, r.reply] : [r.message], true);
           toBottom();
           quiet = Date.now();
           clearTimeout(timer); poll();   // fetch what others wrote meanwhile, right away
@@ -2176,6 +2221,22 @@
       });
     });
     on("click", "[data-jump]", () => toBottom());
+    // a follow-up question under a Kevzy answer: asked as if typed
+    on("click", "[data-kzask]", (e, b) => {
+      const f = $("[data-send]", app);
+      if (!f) return;
+      f.body.value = b.dataset.kzask;
+      f.requestSubmit();
+    });
+    on("click", "[data-kzcopy]", (e, b) => {
+      const t = b.dataset.kzcopy;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast("Copied " + t), () => toast("Copy it yourself: " + t));
+      else toast("Copy it yourself: " + t);
+    });
+    on("click", "[data-kzfeedback]", () => { if (WC.feedback) WC.feedback(); });
+    on("click", "[data-clearchat]", (e, b) => twice(b, () => busy(b, async () => {
+      try { await api(`/chats/${ch.id}/messages`, { method: "DELETE" }); toast("Kevzy chat cleared"); route(); } catch (err) { toast(err.message); }
+    }), "Click again to clear it for good"));
     on("click", "[data-older]", (e, b) => busy(b, async () => {
       try {
         const r = await api(`/chats/${ch.id}?before=${msgs[0].id}`);
@@ -3108,6 +3169,9 @@
   });
 
   /* ======================================================== STAFF DESK */
+  /* rows of the Kevzy tab: when, who (a player or "guest"), the question (red when Kevzy had no answer) and what it said */
+  const kevzyRows = items => items.map(x => `<tr${x.none ? ' class="kz-miss"' : ""}><td>${when(x.at)}</td><td>${x.guest ? '<span class="muted">guest</span>' : esc(x.player)}${x.app ? "<small>in the app</small>" : ""}</td>
+    <td><b>${esc(x.question)}</b><small>${x.none ? "no answer" : esc(x.topic) + " \u00b7 " + Math.round(x.score * 100) + "%"}</small></td><td>${esc(x.answer)}</td></tr>`).join("");
   page(/^\/admin(?:\/([a-z]+))?$/, async (m, q, stale) => {
     const u = me();
     if (!u || u.role === "player") { show(`<section class="pagehead"><div class="wrap"><h1>Staff desk</h1></div></section><div class="wrap narrow">${empty("This page is for the server staff.")}</div>`, "Staff desk"); return; }
@@ -3115,7 +3179,7 @@
     const RANK = { player: 1, mod: 2, admin: 3 }, above = p => (RANK[u.role] || 0) > (RANK[p && p.role] || 1);   // the API only lets staff ban players below them
     // Feedback only while the site's "listen" switch is on (config.json): with it off nothing is sent, so there is nothing to show
     const listen = (window.WELLOBY || {}).listen === true;
-    const tabs = [["reports", "Reports"], ["players", "Players"], ["servers", "Servers"], ["supporters", "Supporters"], ...(listen ? [["feedback", "Feedback"]] : []), ["log", "Log"]];
+    const tabs = [["reports", "Reports"], ["players", "Players"], ["servers", "Servers"], ["supporters", "Supporters"], ...(listen ? [["feedback", "Feedback"]] : []), ...(admin ? [["kevzy", "Kevzy"]] : []), ["log", "Log"]];
     const dots = { reports: (u.reports || 0) - (u.serverReports || 0), servers: u.serverReports || 0 };
     let body = "";
     if (tab === "reports") {
@@ -3226,6 +3290,23 @@
       const asks = `<h2 class="staff-h">Questions the help bot couldn't answer</h2><p class="fine">The question only, with no name. Remove one once the bot knows the answer.</p>`
         + (d.asks.length ? `<ul class="asups">${d.asks.map(a => `<li class="card" data-fbq="${esc(a.text)}"><div><b>${esc(a.text)}</b><small>${plural(a.count, "time")} \u00b7 last ${ago(a.last)}</small></div><div class="au-acts"><button type="button" class="link" data-fbqdel>Remove</button></div></li>`).join("")}</ul>` : '<p class="muted">None yet.</p>');
       body = watch + notes + bot + asks;
+    } else if (tab === "kevzy" && admin) {
+      /* Every question put to Kevzy, the help bot, with its answer: owner and admins only (the API refuses mods too).
+         Signed-in players' questions carry their name until they clear their Kevzy chat; visitors' say "guest". */
+      const RANGES = [["1", "24 hours"], ["7", "7 days"], ["30", "30 days"], ["all", "Everything"]];
+      const range = RANGES.some(r => r[0] === q.get("days")) ? q.get("days") : "30";
+      const since = range === "all" ? 0 : Date.now() - Number(range) * 864e5;
+      const d = await api("/staff/kevzy" + (since ? "?since=" + since : ""));
+      if (stale()) return;
+      const counted = list => list.length ? `<ul class="asups">${list.map(a => `<li class="card"><div><b>${esc(a.question)}</b><small>${plural(a.count, "time")} \u00b7 last ${ago(a.last)}</small></div></li>`).join("")}</ul>` : '<p class="muted">None.</p>';
+      body = `<p class="fine">Every question asked to Kevzy on the website and in the apps, saved as typed. A player's questions go when they clear their Kevzy chat or delete their account; a guest's have no name, address or device on them. Only the owner and admins see this tab.</p>
+        <nav class="filters kz-range" aria-label="How far back">${RANGES.map(([k, l]) => `<a class="btn btn-line btn-s"${k === range ? ' aria-current="page"' : ""} href="#/admin/kevzy?days=${k}">${l}</a>`).join("")}</nav>
+        <div class="grid2"><section><h2 class="staff-h">Asked most</h2>${counted(d.top || [])}</section>
+          <section><h2 class="staff-h">No answer</h2><p class="fine">Questions Kevzy had nothing for: add them to its answers.</p>${counted(d.unanswered || [])}</section></div>
+        <h2 class="staff-h">Newest first</h2>
+        <table class="log kz-log-t"><thead><tr><th>When</th><th>Who</th><th>Question</th><th>Answer</th></tr></thead><tbody data-kzrows>${kevzyRows(d.items)}</tbody></table>
+        ${d.items.length ? "" : '<p class="muted">Nothing asked yet.</p>'}
+        ${d.more ? `<p class="form-acts"><button type="button" class="btn btn-line btn-s" data-kzmore="${d.items[d.items.length - 1].id}" data-kzsince="${since}">Show older</button></p>` : ""}`;
     } else if (tab === "log") {
       const d = await api("/admin/log");
       if (stale()) return;
@@ -3250,6 +3331,14 @@
       const act = b.dataset.fbact;
       try { await api(`/admin/feedback/${b.closest("[data-fb]").dataset.fb}`, { body: { action: act } }); toast(act === "delete" ? "Note deleted" : act === "done" ? "Marked done" : "Open again"); route(); }
       catch (err) { toast(err.message); }
+    }));
+    on("click", "[data-kzmore]", (e, b) => busy(b, async () => {
+      try {
+        const since = Number(b.dataset.kzsince) || 0;
+        const r = await api(`/staff/kevzy?before=${b.dataset.kzmore}${since ? "&since=" + since : ""}`);
+        $("[data-kzrows]", app).insertAdjacentHTML("beforeend", kevzyRows(r.items));
+        if (r.more && r.items.length) b.dataset.kzmore = r.items[r.items.length - 1].id; else b.closest(".form-acts").remove();
+      } catch (err) { toast(err.message); }
     }));
     on("click", "[data-fbqdel]", (e, b) => busy(b, async () => {
       try { await api("/admin/feedback-asks", { body: { text: b.closest("[data-fbq]").dataset.fbq } }); toast("Removed"); route(); } catch (err) { toast(err.message); }

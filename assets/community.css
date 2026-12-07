@@ -1127,3 +1127,17 @@ body:has(.chatpage) :is(.bar-sub,.local){display:none}
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .mast-bg, .authbg { animation: none; }
 }
+
+/* Kevzy, the help bot, in Messages: its face, the "Bot" tag, answer buttons and follow-up questions (styles from site.css) */
+.kz-face-chat{display:block;width:var(--s,44px);height:var(--s,44px)}
+.chip-bot{border-color:var(--lava);color:var(--lava-hot)}
+.msg-who .chip-bot{margin:0 0 0 6px;padding:1px 6px;font-size:11px;vertical-align:1px}
+.msg-kz .kz-acts{margin:8px 0 2px}
+.msg-kz .kz-chips{margin-top:8px}
+.kz-empty{display:grid;gap:14px;justify-items:center;max-width:520px;margin:0 auto}
+.kz-empty p{margin:0}
+.kz-empty .kz-chips{justify-content:center}
+/* the staff desk's Kevzy tab */
+.kz-range{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.kz-range [aria-current]{border-color:var(--lava);color:var(--lava-hot)}
+.kz-log-t .kz-miss td:nth-child(3) b{color:var(--lava-hot)}
