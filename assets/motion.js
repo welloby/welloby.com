@@ -54,7 +54,7 @@
   const open1 = url => () => window.open(url, "_blank", "noopener");
   const items = [
     { g: "Do", t: "Copy the Java address", s: "mc.welloby.com", k: "ip copy server join java", run: copy("mc.welloby.com") },
-    { g: "Do", t: "Copy the Bedrock address", s: "bedrock.welloby.com, port 25620", k: "ip copy bedrock phone console port", run: copy("bedrock.welloby.com") },
+    { g: "Do", t: "Copy the Bedrock address", s: "bedrock.welloby.com, port 25658", k: "ip copy bedrock phone console port", run: copy("bedrock.welloby.com") },
     { g: "Do", t: "Ask kevzy", s: "The help bot answers right here", k: "help bot question support chat", run: () => window.kevzy && window.kevzy.open(), need: () => !!window.kevzy },
     { g: "Do", t: "Play Spawn Guessr", s: "Find real spots from the 3D map", k: "game play guess arcade mini", run: go("games", "map.html", () => window.wellobyGames && window.wellobyGames.open("guessr")) },
     { g: "Do", t: "Play Elytra Dive", s: "Fly under the Nether roof", k: "game play elytra fly arcade mini", run: go("games", "map.html", () => window.wellobyGames && window.wellobyGames.open("elytra")) },

@@ -7,7 +7,7 @@ window.WELLOBY = {
   },
   "bedrock": {
    "host": "bedrock.welloby.com",
-   "port": 25620
+   "port": 25658
   },
   "statusApi": "https://api.mcstatus.io/v2/status",
   "snapshot": {
