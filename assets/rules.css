@@ -1,0 +1,93 @@
+/* The rules: rules.html and the Rules part of the home page (2026-12-14, owner: dark, allowed against banned, with
+   motion). Green and orange never stand alone: each box has its own heading and its own sign. Everything shows without
+   rules.js; that file only plays the boxes in when they scroll into view. */
+.rl{position:relative;isolation:isolate;overflow:hidden;background:var(--pit);color:var(--bone);color-scheme:dark}
+.rl :focus-visible{outline-color:var(--lava-hot)}
+.rl-hero{position:relative;padding-block:clamp(44px,5vw,72px) clamp(28px,3.4vw,44px)}
+.rl-h{font:800 clamp(56px,8.2vw,120px)/.88 var(--display);text-transform:uppercase;letter-spacing:0;max-width:12ch;margin:0}
+.rl-h>*{display:inline-block;animation:rl-drop .45s calc(.15s + var(--i,0)*.1s) cubic-bezier(.2,.9,.3,1.15) backwards}
+.rl-h em{font-style:normal;color:var(--lava);animation:rl-slam .5s .75s cubic-bezier(.2,.9,.25,1) backwards}
+.rl-lead{margin-top:18px;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:27em;color:rgba(243,236,219,.85);animation:rl-up .5s .9s ease-out backwards}
+@keyframes rl-drop{from{opacity:0;transform:translateY(-.4em)}}
+@keyframes rl-slam{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}60%{opacity:1;transform:scale(.94) rotate(0)}}
+@keyframes rl-up{from{opacity:0;transform:translateY(18px)}}
+
+.rl-boxes{display:grid;gap:16px}
+.rl-box{--c:var(--ok);--n:14px;position:relative;background:var(--basalt);padding:clamp(20px,2.6vw,36px);
+  clip-path:polygon(0 0,calc(100% - 2*var(--n)) 0,calc(100% - 2*var(--n)) var(--n),calc(100% - var(--n)) var(--n),calc(100% - var(--n)) calc(2*var(--n)),100% calc(2*var(--n)),100% 100%,0 100%)}
+.rl-box::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c);transform-origin:0 50%}
+.rl-no{--c:var(--lava);background:#331b10}
+.rl-t{display:flex;align-items:center;gap:14px;font:800 clamp(32px,3.4vw,48px)/1 var(--display);text-transform:uppercase;margin:0}
+.rl-t>i{display:grid;place-items:center;width:1.05em;height:1.05em;flex:none;background:var(--c);color:var(--ink)}
+.rl-t .i{width:.62em;height:.62em;stroke-width:2.6}
+.rl-groups{display:grid;gap:18px;margin-top:24px}
+.rl-groups>div{display:block}
+.rl-groups dt{font-weight:700;font-size:15px;color:var(--ok);margin-bottom:8px}
+.rl-groups ul{display:flex;flex-wrap:wrap;gap:8px}
+.rl-groups li{padding:8px 12px;background:rgba(169,201,107,.13);font-weight:700;font-size:16px;line-height:1.25;transition:background-color .15s,color .15s,transform .15s}
+.rl-bans{display:grid;margin-top:14px}
+.rl-bans li{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid rgba(255,106,31,.3);font:800 clamp(24px,2.3vw,32px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.rl-bans .i{width:22px;height:22px;stroke:var(--lava);stroke-width:2.6}
+.rl-fine{margin-top:18px;font-size:16px;line-height:1.5;color:rgba(243,236,219,.85)}
+@media (hover:hover){.rl-groups li:hover{background:var(--ok);color:var(--ink);transform:translateY(-3px)}}
+
+.rl-next{display:grid;gap:28px;padding-block:clamp(36px,5vw,64px) clamp(56px,7vw,96px)}
+.rl-next h2{font:700 20px/1.25 var(--body);text-transform:none;letter-spacing:0;margin:0}
+.rl-next p{margin-top:8px;line-height:1.5;color:rgba(243,236,219,.85)}
+.rl-next .btn-main,.rl-next .btn-out{margin-top:16px}
+
+/* sparks from below, in square pixels like the logo's */
+.rl-sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.rl-sparks i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);background:var(--lava);opacity:0;animation:rl-rise var(--d) var(--w) linear infinite}
+.rl-sparks::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(255,106,31,.13))}
+@keyframes rl-rise{0%{opacity:0;transform:none}12%{opacity:.85}70%{opacity:.4}100%{opacity:0;transform:translate(var(--m),-620px)}}
+
+/* the home page: a dark panel of its own on the cream part, the questions below it */
+.duo.duo-rl{grid-template-columns:minmax(0,1fr)}
+.duo>section.rl-home{border:0;padding:clamp(24px,4vw,56px) clamp(16px,4vw,56px)}
+.rl-home .rl-h{font-size:clamp(46px,5.6vw,80px);max-width:none}
+.rl-home .rl-lead{margin-top:10px}
+.rl-home .rl-boxes{margin-top:28px}
+.rl-home .rl-t{font-size:clamp(28px,2.6vw,36px)}
+.rl-home .rl-bans li{font-size:clamp(22px,1.9vw,26px);padding:12px 0}
+.rl-home .btn-main{margin-top:20px}
+@media (max-width:759px){.duo>section.rl-home{margin-inline:calc(-1*var(--fgut));padding-inline:var(--fgut)}}
+
+/* the home page: the heading waits for the reader too */
+.rl-hold .rl-h>*,.rl-hold .rl-lead{animation-play-state:paused}
+
+/* the entrance, only once rules.js asks for it */
+.rl-wait .rl-box{opacity:0;transform:translateY(36px)}
+.rl-wait .rl-box::before{transform:scaleX(0)}
+.rl-wait .rl-t>i{transform:scale(0) rotate(-90deg)}
+.rl-wait :is(.rl-groups,.rl-bans) li{opacity:0;transform:translateY(12px)}
+.rl-wait .rl-bans .i{transform:scale(2.4)}
+.rl-play .rl-box{transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rl-play .rl-box::before{transition:transform .7s .25s cubic-bezier(.7,0,.2,1)}
+.rl-play .rl-t>i{transition:transform .45s .35s cubic-bezier(.3,1.6,.5,1)}
+.rl-play :is(.rl-groups,.rl-bans) li{transition:opacity .3s var(--t,0s),transform .35s var(--t,0s) cubic-bezier(.3,1.4,.5,1)}
+.rl-play .rl-bans .i{transition:transform .3s var(--t,0s) cubic-bezier(.3,1.6,.5,1)}
+.rl-play .rl-no{transition-delay:.12s}
+
+@media (min-width:860px){
+  .rl-boxes{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+  .rl-next{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+  .rl-groups>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px}
+  .rl-groups dt{margin:0;line-height:36px}
+  .duo-rl .faq-side{position:sticky;top:calc(var(--bar-h) + 40px)}
+}
+/* the watchtower: behind the words on a phone, beside them on screens with room for it */
+.rl-art{position:absolute;z-index:-1;top:0;left:calc(-1*var(--fgut));width:calc(100% + 2*var(--fgut));max-width:none;height:300px;object-fit:cover;object-position:62% 40%;opacity:.5;
+  -webkit-mask:linear-gradient(#000 30%,transparent);mask:linear-gradient(#000 30%,transparent);animation:rl-fade 1.4s .2s ease-out backwards}
+@media (min-width:960px){
+  .rl-art{opacity:1;left:auto;right:calc(-1*max(0px,(100vw - 1280px)/2));top:0;width:min(62vw,900px);height:calc(100% + 120px);object-fit:cover;object-position:60% 40%;
+    -webkit-mask:linear-gradient(90deg,transparent 4%,#000 55%),linear-gradient(#000 55%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 4%,#000 55%),linear-gradient(#000 55%,transparent);mask-composite:intersect;animation:rl-fade 1.4s .2s ease-out backwards}
+}
+@keyframes rl-fade{from{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){
+  .rl-art{animation:none}
+  .rl-h>*,.rl-h em,.rl-lead{animation:none}
+  .rl-sparks i{display:none}
+  .rl-groups li{transition:none}
+  .rl-groups li:hover{transform:none}
+}
