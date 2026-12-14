@@ -43,6 +43,16 @@
   const SRV = /^\/(servers(\/new|\/why)?|s\/\d+(\/edit|\/vote)?)\/?$/, ACCOUNT = /^\/(login|register|forgot|reset|verify|auth|welcome|undo-email)$/;
   const isStaff = () => !!me() && me().role !== "player";
   const inAppNow = () => document.documentElement.classList.contains("in-app");
+  /* the iPhone app has both marks, "in-app" and "ios-app" */
+  const iosApp = () => document.documentElement.classList.contains("ios-app");
+  /* It opens every page but this one in Safari, so there the server list's addresses are written out in full: this page
+     never leaves its own address and isn't left empty behind Safari (the app chat, 2026-12-13). */
+  const iosList = h => APP === "community" && iosApp() && /^#\//.test(h) && SRV.test(h.slice(1).split(/[?#]/)[0]);
+  document.addEventListener("click", e => {
+    const a = iosApp() && e.target.closest && e.target.closest("a[href]");
+    const u = a && new URL(a.href, location.href);
+    if (u && u.origin === location.origin && u.pathname === location.pathname && iosList(u.hash)) a.href = "servers.html" + u.hash;
+  }, true);
   /* Google's official badge, unchanged (the owner, 2026-12-06): never inside the apps (site.css hides it there too) */
 
   /* Apple's official badge, unchanged (2026-12-14): never inside the apps (site.css hides it there too) */
@@ -83,7 +93,7 @@
     const i = h.indexOf("?");
     return { path: (i < 0 ? h : h.slice(0, i)) || "/", q: new URLSearchParams(i < 0 ? "" : h.slice(i + 1)), anchor };
   };
-  const go = h => { if (location.hash === h) route(); else location.hash = h; };
+  const go = h => { if (iosList(h)) location.href = "servers.html" + h; else if (location.hash === h) route(); else location.hash = h; };
   /* marks this part's page in the tab row and the menu. .is-cur as well as aria-current: site.js clears aria-current
      on the bar's links it finds no section for on scroll, and that would wipe the mark here */
   const NAV = APP === "servers" ? { "/servers": "/servers", "/s": "/servers" }
@@ -116,10 +126,17 @@
     timers.forEach(clearInterval); timers = [];
     // moving to another page is a good moment to look at the counts again (at most every 15 seconds)
     if (lastPath !== null && Date.now() - countsLooked > 15000) { countsLooked = Date.now(); WC.refreshCounts && WC.refreshCounts(); }
-    const { path, q, anchor } = parse();
+    let { path, q, anchor } = parse();
     // each page keeps to its own part: old community#/servers links land on the server list, and the server list sends
     // everything but its own pages and the account pages on to the community page
-    const at = location.hash.indexOf("?"), qs = at < 0 ? "" : location.hash.slice(at);
+    const at = location.hash.indexOf("?"); let qs = at < 0 ? "" : location.hash.slice(at);
+    if (iosList("#" + path)) {   // someone still landed on one: the list opens in Safari and the front page stays behind it
+      const list = "servers.html#" + path + qs, out = () => { location.href = list; };
+      // not before this page has loaded: leaving earlier would stop its own loading too
+      if (document.readyState === "complete") out(); else addEventListener("load", () => setTimeout(out, 0), { once: true });
+      history.replaceState(null, "", HOME);
+      ({ path, q, anchor } = parse()); qs = "";
+    }
     if (APP === "community" && SRV.test(path)) { location.replace("servers.html#" + path + qs); return; }
     if (APP === "servers" && !SRV.test(path) && !ACCOUNT.test(path)) { location.replace("community.html#" + path + qs); return; }
     setNav(path);
@@ -131,10 +148,10 @@
     if (!online && WC.reconnect) online = await WC.reconnect();   // a slow start isn't "offline"; ask once more first
     if (my !== seq) return;
     if (!online) { offline(); return; }
-    /* The Google Play app is sign-in first (the owner, 2026-12-05): signed out, every page here but the account pages
+    /* The Google Play app (not the iPhone app, whose Home screen promises the board and clans without signing in) is sign-in first (the owner, 2026-12-05): signed out, every page here but the account pages
        (sign in, create account, forgot password, email links) goes to Sign in, and on to the page asked for after it.
        Privacy, Terms and Child safety are pages of their own and stay open. Browsers are not affected. */
-    if (!me() && !ACCOUNT.test(path) && inAppNow()) {
+    if (!me() && !ACCOUNT.test(path) && inAppNow() && !iosApp()) {
       location.replace("#/login" + (path === START && !qs ? "" : "?next=" + enc("#" + path + qs)));
       return;
     }
@@ -2317,7 +2334,6 @@
   if (!WC.push) WC.push = { ios: false, standalone: () => false, state: async () => "server-off", sync: async () => {} };
   /* The iPhone app (step 8): the app sets its own notifications, so the browser's switch, its Home Screen steps and the
      inbox nudge are left out there; the five kinds stay, for every device. */
-  const iosApp = () => document.documentElement.classList.contains("ios-app");
   function pushCard(state, a) {
     if (iosApp()) return `<p class="fine">Notifications for this iPhone are set in the app.</p>${kindsForm(a)}`;
     const ios = WC.push.ios;
@@ -2546,7 +2562,7 @@
       <section class="authpage"><div class="authbg" aria-hidden="true"></div>
         <form class="authcard notch" data-login novalidate>
           <p class="kicker">${inAppNow() ? "Welloby" : "Welcome back"}</p><h1>Sign in</h1>
-          ${inAppNow() ? '<p class="authlead">Sign in, or create a free account, to use the app.</p>' : ""}
+          ${inAppNow() && !iosApp() ? '<p class="authlead">Sign in, or create a free account, to use the app.</p>' : ""}
           ${socialButtons("login", "or with your name or email")}
           <label class="fld"><span>Nickname, in-game name or email</span><input name="name" autocomplete="username" required maxlength="254" spellcheck="false" autocapitalize="off"></label>
           <label class="fld"><span>Password</span>${pwBox("password", "current-password", "required")}</label>
@@ -3167,7 +3183,7 @@
         formErr(f, "");
         try {
           await api("/me", { method: "DELETE", body: f.password ? { password: f.password.value } : { confirm: f.confirm.value } });
-          WC.setSession(null, null); toast("Your account is deleted"); go("#/");
+          WC.dropDrafts(); WC.setSession(null, null); toast("Your account is deleted"); go("#/");
         } catch (err) { formErr(f, err); }
       }), "Click again to delete forever");
     });

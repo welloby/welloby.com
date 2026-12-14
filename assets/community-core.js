@@ -115,7 +115,13 @@
   async function signOut(everywhere) {
     const endpoint = await pushDrop();   // this browser stops getting the account's notifications; the API is told which address to forget
     try { await api(everywhere ? "/auth/logout-all" : "/auth/logout", { method: "POST", body: endpoint ? { endpoint } : {} }); } catch (e) { /* signed out locally anyway */ }
+    dropDrafts();
     setSession(null, null);
+  }
+  /* a thread or reply not sent yet is kept in this browser (welloby.draft.*, community.js): it goes when its writer signs
+     out, or the next player on the same phone or PC would find it (found by the app chat, 2026-12-13) */
+  function dropDrafts() {
+    try { Object.keys(localStorage).forEach(k => { if (k.startsWith("welloby.draft.")) localStorage.removeItem(k); }); } catch (e) { /* private mode */ }
   }
   /* Is the community API there? One failed check used to mark the whole page load "offline" for good: in the Android
      app, right after it starts, the network is often not ready yet, so the first page showed the old pre-launch notice
@@ -349,7 +355,7 @@
   // In the Google Play app a signed-out player starts on Sign in (sign-in first, 2026-12-05) and every other page sends
   // them back there, so Sign in is a start page too: no Back with nothing to go back to (found by the app chat)
   const appStart = () => (APP === "community" && /^(#\/?)?$/.test(location.hash))
-    || (!me && /^#\/login(\?|$)/.test(location.hash) && document.documentElement.classList.contains("in-app"));
+    || (!me && /^#\/login(\?|$)/.test(location.hash) && document.documentElement.classList.contains("in-app") && !document.documentElement.classList.contains("ios-app"));
   let backTimer = 0;
   function appBack() {
     const before = location.href;
@@ -868,7 +874,7 @@
   for (const el of $$("[data-head-name]")) el.innerHTML = head({ name: el.dataset.headName }, 56);
 
   window.WC = {
-    API, HUB, ON_HUB, api, ApiError, ready, reconnect, refreshMe, signOut, setSession, setUnread, counts, setCounts, refreshCounts, mailTodo,
+    API, HUB, ON_HUB, api, ApiError, ready, reconnect, refreshMe, signOut, dropDrafts, setSession, setUnread, counts, setCounts, refreshCounts, mailTodo,
     me: () => me, health: () => health, onAuth: fn => { subs.add(fn); return () => subs.delete(fn); },
     esc, fmt, money, ago, when, plural, format, plain,
     head, headURL, banner, bannerURL, parseBanner, bannerSpec, randomBanner, COLORS, PATTERNS, PATTERN_NAMES, REACT,

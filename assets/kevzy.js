@@ -150,6 +150,22 @@
     return res;
   }
 
+  /* One known word in a long line used to be enough for an answer: a row of nonsense with "bed" in it scored 0.69. Of a
+     question with four or more words that count, the answer found has to know at least this share (real questions in the
+     tests: 0.44 and up, nonsense: 0.18 and down). Rarer words weigh more. A whole known phrase of two words or more is
+     always enough: "how do i join" and then a long story is still about joining. */
+  var KNOWN = 0.3;
+  function knows(text, e) {
+    var q = tokens(text).filter(function (t) { return !GREET[t]; }), sum = 0, got = 0;
+    if (q.length < 4) return true;
+    var said = " " + tokens(text, true).join(" ") + " ";
+    if (e.phrases.some(function (p) { return p.r.length > 1 && said.indexOf(" " + p.r.join(" ") + " ") >= 0; })) return true;
+    var all = e.kw.slice();
+    e.phrases.forEach(function (p) { all = all.concat(p.c, p.r); });
+    q.forEach(function (t) { var w = idf(t); sum += w; got += w * bestSim(t, all); });
+    return got / sum >= KNOWN;
+  }
+
   /* ---------------- smart answers ---------------- */
   var fmt = function (n) { return Math.round(n).toLocaleString("en-US"); };
   function dur(s) {
@@ -254,7 +270,7 @@
     var s = smart(text);
     if (s) { last = s.id; return { id: s.id, text: s.text, act: s.act || [], next: s.next || [] }; }
     var r = rank(text), top = r[0];
-    if (!top || top.score < 0.5) {
+    if (!top || top.score < 0.5 || !knows(text, index.filter(function (e) { return e.it === top.it; })[0])) {
       // the real-life guard has no questions to suggest, and must never be offered as one
       var sug = r.filter(function (x) { return x.score > 0.22 && x.id !== "real_life"; }).slice(0, 3).map(function (x) { return x.it.q[0]; });
       if (!sug.length) sug = ["how do i join", "what are the rules", "what can you do"];
@@ -401,7 +417,7 @@
     else if (kind === "feedback") { if (LISTEN && window.WC && window.WC.feedback) window.WC.feedback(); else go("#contact"); }
   }
   /* ---- listening: what goes to the staff desk. No account and no sign-in code is sent with it; a failed send is silent. ---- */
-  var SMALLTALK = { hello: 1, how_are_you: 1, who: 1, bot: 1, same_kevzy: 1, help: 1, thanks: 1, bye: 1, laugh: 1, joke: 1, fact: 1, insult: 1,
+  var SMALLTALK = { hello: 1, how_are_you: 1, who: 1, bot: 1, same_kevzy: 1, help: 1, thanks: 1, bye: 1, laugh: 1, joke: 1, fact: 1, insult: 1, complaint: 1,
     compliment: 1, kevzy_age: 1, yes: 1, no: 1, roll: 1, real_life: 1 };
   var told = {};
   function tell(data) {
