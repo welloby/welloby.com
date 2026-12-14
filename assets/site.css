@@ -1297,3 +1297,13 @@ html:has(.menu[open]) .toast{top:auto;bottom:calc(12px + env(safe-area-inset-bot
 .kz-saved{margin:2px 0 4px;font-size:12.5px;line-height:1.4;color:var(--ash);text-align:center}
 .kz-saved a{color:var(--lava-hot)}
 .kz-old .kz-bubble{opacity:.86}
+
+/* Apple's "Download on the App Store" badge (2026-12-14), Apple's file unchanged: 40px tall, a quarter of that clear all round,
+   one per layout (the footer's steps aside where the page itself shows it). Never in the apps. */
+.play-badge, .ft-cols .play-badge { display: inline-block; padding: 10px; line-height: 0; min-height: 0; }
+.play-badge img { display: block; height: 40px; width: auto; }
+.ft-cols .play-badge, .mast-play .play-badge:first-child { margin-left: -10px; }
+.mast-play, .auth-play { margin-top: 8px; }
+.auth-play { text-align: center; }
+body:has(.mast-play, .auth-play) .ft-ios { display: none; }
+.in-app [data-iosbadge], .in-app .ft-ios, .in-app .mast-play, .in-app .auth-play { display: none !important; }

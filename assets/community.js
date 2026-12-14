@@ -45,6 +45,9 @@
   const inAppNow = () => document.documentElement.classList.contains("in-app");
   /* Google's official badge, unchanged (the owner, 2026-12-06): never inside the apps (site.css hides it there too) */
 
+  /* Apple's official badge, unchanged (2026-12-14): never inside the apps (site.css hides it there too) */
+  const iosBadge = cls => document.documentElement.classList.contains("in-app") ? "" : `<p class="${cls}"><a class="play-badge" data-iosbadge href="https://apps.apple.com/app/id6844090073" target="_blank" rel="noopener"><img src="media/app-store-badge.svg" height="40" alt="Download on the App Store"></a></p>`;
+
   /* ---------- views and events ---------- */
   let seq = 0, handlers = {}, timers = [];
   let landAt = "";       // a page can name the part of itself to open on (the vote box, from a vote link)
@@ -491,6 +494,7 @@
           <p class="mast-opt"><b>Optional. You do not need an account to play.</b> <a href="index.html#join">How to join the server</a></p>
           <p class="mast-acts"><a class="btn btn-lava btn-l" href="#/register">Create account</a></p>
           <p class="mast-alt">Already have an account? <a href="#/login">Sign in</a></p>`}
+          ${iosBadge("mast-play")}
           </div>
           ${clans.length ? `<div class="mast-banners" aria-hidden="true">${clans.slice(0, 3).map(c => banner(c.banner, "bnr-xl")).join("")}</div>` : ""}
         </div>
@@ -2551,6 +2555,7 @@
           ${errBox()}
           <button class="btn btn-lava btn-l" type="submit">Sign in</button>
           <p class="authalt">New here? <a href="#/register${next ? "?next=" + enc(next) : ""}">Create an account</a></p>
+          ${iosBadge("auth-play")}
         </form>
       </section>`, "Sign in", () => $("input[name=name]", app).focus());
     onSocial(next);
