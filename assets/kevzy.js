@@ -48,7 +48,7 @@
   function clean(s) {
     return String(s || "").toLowerCase()
       .replace(/[\u2018\u2019']/g, "")
-      .replace(/x-ray/g, "xray").replace(/ko-fi/g, "kofi").replace(/2b2t/g, "2b2t ")
+      .replace(/\bx[\s-]*rays?\b/g, "xray").replace(/ko-fi/g, "kofi").replace(/2b2t/g, "2b2t ")
       .replace(/24\s*\/\s*7/g, " twentyfourseven ")
       .replace(/\b(cant|cannot|can not|dont|do not) (remember|recall)\b/g, " forgot ")
       .replace(/\b(dont|do not|no|without|non)[\s-]+(have\s+)?(a\s+)?(premium|paid|legit|real|bought)\b/g, " nopremium ")
@@ -153,8 +153,9 @@
   /* One known word in a long line used to be enough for an answer: a row of nonsense with "bed" in it scored 0.69. Of a
      question with four or more words that count, the answer found has to know at least this share (real questions in the
      tests: 0.44 and up, nonsense: 0.18 and down). Rarer words weigh more. A whole known phrase of two words or more is
-     always enough: "how do i join" and then a long story is still about joining. */
-  var KNOWN = 0.3;
+     always enough: "how do i join" and then a long story is still about joining. 0.3 turned real questions away (2026-12-14:
+     "what happens if i cheat with x ray on the server" knew 0.23); the nonsense in the tests still stays at 0.21 and down. */
+  var KNOWN = 0.22;
   function knows(text, e) {
     var q = tokens(text).filter(function (t) { return !GREET[t]; }), sum = 0, got = 0;
     if (q.length < 4) return true;
