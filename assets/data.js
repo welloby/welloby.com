@@ -93,8 +93,8 @@ window.WELLOBY = {
   }
  ],
  "spawn": {
-  "min": 100,
-  "max": 1000
+  "min": 0,
+  "max": 100
  },
  "guessr": {
   "survey": "2026-11-17",
