@@ -163,7 +163,7 @@
   const java = (server.java && server.java.host) || "mc.welloby.com";
   const bed = server.bedrock || {};
   const invite = "Come play on Welloby, a free Minecraft anarchy server. One map, no resets.\n" +
-    "Java: " + java + " (versions 1.7.2 to 26.3)\n" +
+    "Java: " + java + " (versions 1.7.2 to 26.4)\n" +
     (bed.host ? "Bedrock: " + bed.host + ", port " + bed.port + "\n" : "") +
     "The first time you join, you make a password. Then you type /accept to agree to the Terms.\n" + SITE;
   $$("[data-invite]").forEach(b => b.addEventListener("click", () => copy(invite, "an invite. Paste it to your friend.")));

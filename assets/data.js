@@ -12,7 +12,7 @@ window.WELLOBY = {
   "statusApi": "https://api.mcstatus.io/v2/status",
   "snapshot": {
    "online": true,
-   "version": "26.3",
+   "version": "26.4",
    "at": "2026-11-18"
   }
  },
