@@ -1305,5 +1305,8 @@ html:has(.menu[open]) .toast{top:auto;bottom:calc(12px + env(safe-area-inset-bot
 .ft-cols .play-badge, .mast-play .play-badge:first-child { margin-left: -10px; }
 .mast-play, .auth-play { margin-top: 8px; }
 .auth-play { text-align: center; }
-body:has(.mast-play, .auth-play) .ft-ios { display: none; }
-.in-app [data-iosbadge], .in-app .ft-ios, .in-app .mast-play, .in-app .auth-play { display: none !important; }
+/* Google's picture has its clear space inside (41 of its 250 rows on each side): 60px tall shows a 40px badge, like Apple's */
+.ft-cols .play-badge[data-playbadge], .play-badge[data-playbadge] { padding: 0; }
+.play-badge[data-playbadge] img { height: 60px; }
+body:has(.mast-play, .auth-play) :is(.ft-ios, .ft-play) { display: none; }
+.in-app [data-iosbadge], .in-app [data-playbadge], .in-app .ft-ios, .in-app .ft-play, .in-app .mast-play, .in-app .auth-play { display: none !important; }

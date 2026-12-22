@@ -55,8 +55,8 @@
   }, true);
   /* Google's official badge, unchanged (the owner, 2026-12-06): never inside the apps (site.css hides it there too) */
 
-  /* Apple's official badge, unchanged (2026-12-14): never inside the apps (site.css hides it there too) */
-  const iosBadge = cls => document.documentElement.classList.contains("in-app") ? "" : `<p class="${cls}"><a class="play-badge" data-iosbadge href="https://apps.apple.com/app/id6844090073" target="_blank" rel="noopener"><img src="media/app-store-badge.svg" height="40" alt="Download on the App Store"></a></p>`;
+  /* Apple's and Google's official badges, unchanged, Apple's first (2026-12-14): never inside the apps (site.css hides it there too) */
+  const iosBadge = cls => document.documentElement.classList.contains("in-app") ? "" : `<p class="${cls}"><a class="play-badge" data-iosbadge href="https://apps.apple.com/app/id6844090073" target="_blank" rel="noopener"><img src="media/app-store-badge.svg" height="40" alt="Download on the App Store"></a><a class="play-badge" data-playbadge href="https://play.google.com/store/apps/details?id=com.welloby.app" target="_blank" rel="noopener"><img src="media/google-play-badge.png" height="60" alt="Get it on Google Play"></a></p>`;
 
   /* ---------- views and events ---------- */
   let seq = 0, handlers = {}, timers = [];
