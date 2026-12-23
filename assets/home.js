@@ -1,5 +1,5 @@
 /* Welloby home page: everything around the live spawn (assets/world.js): the way in and out, the hotbar, the six
-   things to find, sounds made by code, phone controls, the full-screen live map, and things rising in as you scroll.
+   things to find, sounds made by code, phone controls, and things rising in as you scroll.
    Copy buttons, the live status, tabs, the menu and the help bot are site.js and its friends, as on every page. */
 (() => {
   'use strict';
@@ -9,6 +9,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const on = (n, f) => document.addEventListener('w6:' + n, e => f(e.detail || {}));
   const hero = $('[data-hero]'), cv = $('[data-world]');
+  if (cv && !window.W6) root.classList.add('no-world');   // world.js did not arrive: the still picture stays, nothing invites you in
   const GAME = document.documentElement.dataset.game || '';   // set on a mini-game page: no finds, no automatic new start; the game's own script decides
 
   /* ---------- sounds, made by code; only after you walk in ---------- */
@@ -47,10 +48,10 @@
   const FACTS = {
     break: ['No spawn protection.', 'On the real server that block stays broken.'],
     place: ['No ranks. No shop.', 'No whitelist either. Everybody starts the same.'],
-    xray: ['Hacks allowed.', 'Hacked clients, xray, duping, alts. Cracked accounts work too.'],
+    xray: ['Hacks allowed.', 'Hacked clients, xray and alts. Cracked accounts work too.'],
     boom: ['Never reset.', 'On the real server that hole stays. The map opened on 6 September 2026.'],
     death: ['You drop your items.', 'That fall killed you. You start again within 100 blocks of X 0, Z 0, with five cookies. Hard difficulty.'],
-    top: ['Built by players.', 'Every block of this was put here by players, up to the build limit at Y 319.']
+    top: ['Built by players.', 'These towers were put here by players, up to the build limit at Y 319.']
   };
   const found = new Set(), toastEl = $('[data-toast]'); let toastT = 0, queue = [], showing = false;
   const nextToast = () => {
@@ -87,10 +88,12 @@
 
   /* ---------- in and out ---------- */
   const walkBtn = $('[data-walk]'); let touching = false;
-  const walk = () => { if (!W.ok || !W.lock) return; audio(); scrollTo(0, 0); if (coarse) { touching = true; W.touchPlay(true); } else W.lock(); };
+  /* only once the world is on screen (w6-on): before that there is nothing to walk into, and a phone would land in dead controls */
+  const walk = () => { if (!W.ok || !W.lock || !root.classList.contains('w6-on')) return; audio(); scrollTo(0, 0); if (coarse) { touching = true; W.touchPlay(true); } else W.lock(); };
   if (walkBtn) walkBtn.addEventListener('click', walk);
   if (cv) cv.addEventListener('click', () => { if (!W.locked && !W.touch && !coarse) walk(); });
   on('lock', () => { if (walkBtn) walkBtn.textContent = 'Back in'; setMute(mute); });
+  on('off', () => { if (W.touch) { touching = false; W.touchPlay(false); } });
   const leave = $('[data-leave]'); if (leave) leave.addEventListener('click', () => { touching = false; W.touchPlay(false); });
   on('show', () => slots.forEach(b => { $('i', b).style.backgroundImage = `url(${W.icon(b.dataset.slot)})`; }));
 
@@ -138,17 +141,5 @@
       /* a link to a section, a search hit or the keyboard may land on something not yet risen: show all at once then */
       const all = () => rise.forEach(e => e.classList.add('is-in')); addEventListener('hashchange', all); addEventListener('keydown', e => { if (e.key === 'Tab') all(); }, { once: true }); if (location.hash.length > 1) all();
     }
-  }
-
-  /* ---------- the live map, full screen (as in the draft before; the wait is still a clock stand-in) ---------- */
-  const mapEl = $('[data-map]'), mapFrame = $('[data-map-frame]');
-  if (mapEl && mapFrame) {
-    const MAP = 'https://map.welloby.com/#world:-60:70:65:' + (coarse ? 1200 : 520) + ':0.60:0.74:0:0:perspective', MAP_WAIT = 20000; let open = false, t = 0, back = null;
-    /* while the map covers the page: the page under it cannot take the keyboard, and the 3D spawn stops drawing (two 3D scenes at once is too much for phones) */
-    const under = on => { $$('main, .bar, .site-foot, .kz, .terms-strip').forEach(e => { e.inert = on; }); if (W.pause) W.pause(on); };
-    const close = () => { if (!open) return; open = false; clearTimeout(t); mapEl.hidden = true; mapEl.classList.remove('is-live'); root.classList.remove('lmap-open'); mapFrame.src = 'about:blank'; under(false); if (back) back.focus(); };
-    mapFrame.addEventListener('load', () => { if (open) t = setTimeout(() => mapEl.classList.add('is-live'), still ? 0 : MAP_WAIT); });
-    $$('[data-map-open]').forEach(b => b.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (open) return; open = true; back = b; mapEl.hidden = false; root.classList.add('lmap-open'); under(true); mapFrame.src = MAP; $('[data-map-close]').focus(); }));
-    $('[data-map-close]').addEventListener('click', close); addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   }
 })();

@@ -31,7 +31,7 @@
 .pill-bone:hover{background:#fff}
 .pill-ghost{background:rgba(14,14,16,.55);color:var(--bone);box-shadow:inset 0 0 0 1.5px rgba(239,231,214,.7)}
 .pill-ghost:hover{background:var(--bone);color:var(--ink)}
-.pill-map i,.lmap-bar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5fe36f;box-shadow:0 0 0 0 rgba(95,227,111,.6);animation:hm-live 1.8s infinite}
+.pill-map i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5fe36f;box-shadow:0 0 0 0 rgba(95,227,111,.6);animation:hm-live 1.8s infinite}
 @keyframes hm-live{70%{box-shadow:0 0 0 9px rgba(95,227,111,0)}100%{box-shadow:0 0 0 0 rgba(95,227,111,0)}}
 .btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
 
@@ -49,7 +49,7 @@ html.js .page-home .parts-sub a+a{border-left-color:rgba(243,236,219,.22)}
 html.js .page-home .acct-slot>.acct-in,html.js .page-home .acct-slot>.acct-join{background:rgba(14,10,18,.5);border-color:rgba(243,236,219,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html.js .page-home .local .bar-nav a:hover{background:rgba(243,236,219,.14)}
 @media (min-width:960px){html.js .page-home .bar:not([data-solid="1"]):not(:has(.menu[open])){background:linear-gradient(180deg,rgba(10,6,14,.8),rgba(10,6,14,.5))}html.js .page-home .local{background:linear-gradient(180deg,rgba(10,6,14,.5),rgba(10,6,14,0))}}
-html.w6-play .page-home .bar-sub,html.w6-play .page-home .local,html.lmap-open .page-home .bar-sub,html.lmap-open .page-home .local{opacity:0;visibility:hidden}
+html.w6-play .page-home .bar-sub,html.w6-play .page-home .local{opacity:0;visibility:hidden}
 
 /* outlined buttons and the keyboard's focus ring were made for dark pages: on cream and orange they turn dark */
 .hm :focus-visible{outline-color:var(--ink)}
@@ -96,7 +96,7 @@ html.w6-play .w-shade{opacity:0}
 html.w6-play .w-hud{opacity:1;visibility:visible}
 html.w6-play .w-cv{cursor:none;touch-action:none}
 html.w6-play .page-home .bar{transform:translateY(-110%)}
-html.w6-play .kz,html.w6-play .terms-strip,html.lmap-open .kz,html.lmap-open .terms-strip,html.lmap-open .bar{display:none}
+html.w6-play .kz,html.w6-play .terms-strip{display:none}
 .w-x{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;mix-blend-mode:difference;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat}
 .w-xyz{position:absolute;left:var(--edge);top:22px;margin:0;background:rgba(14,14,16,.7);padding:6px 10px;border-radius:3px;white-space:pre;letter-spacing:.1em!important}
 .w-finds{position:absolute;right:var(--edge);top:22px;width:230px;background:rgba(14,14,16,.7);padding:12px 14px 10px;border-radius:3px}
@@ -233,21 +233,6 @@ html.w6-play .kz,html.w6-play .terms-strip,html.lmap-open .kz,html.lmap-open .te
 @supports (width:1cqw){.foot-word{font-size:calc((100cqw - 2*var(--edge))/3.548)}}
 :is(.page-home,.page-play) .site-foot{border-top:0}
 
-/* ---------- the live map, full screen ---------- */
-.lmap{position:fixed;inset:0;z-index:310;background:#1c1020;color:var(--bone)}
-.lmap[hidden]{display:none}
-.lmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .7s}
-.lmap.is-live iframe{opacity:1}
-.lmap .mono{font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase}
-.lmap-wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90vw;margin:0;text-align:center;background:rgba(14,14,16,.86);padding:10px 16px;border-radius:99px;transition:opacity .4s}
-.lmap.is-live .lmap-wait{opacity:0}
-.lmap-wait::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--lava);animation:hm-blink 1s steps(2) infinite}
-@keyframes hm-blink{50%{opacity:.2}}
-.lmap-bar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:18px;margin:0;background:rgba(14,14,16,.9);padding:7px 7px 7px 18px;border-radius:99px;white-space:nowrap}
-.lmap-bar span{display:flex;align-items:center}
-.lmap-bar i{margin-right:8px}
-.lmap-bar a{color:inherit}
-html.lmap-open{overflow:hidden}
 
 /* things rise in once, as they come into view (home.js adds the attribute, so without scripts nothing is hidden) */
 [data-rise]{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -291,5 +276,16 @@ html.lmap-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .w-bits{display:none}
   [data-rise]{opacity:1;transform:none}
-  .hm *,.lmap *{transition:none!important;animation:none!important}
+  .hm *{transition:none!important;animation:none!important}
 }
+/* short phone screens (an iPhone SE with the browser's bars, 360 x 560): the rows under the bar and the terms bar leave too
+   little room, so the first screen keeps a floor height and drops its two small lines; the buttons stay */
+@media (max-width:820px) and (max-height:640px){
+  .page-home .w-hero{min-height:calc(500px + var(--lift))}
+  .page-home .w-in :is(.intro-l,.hero-foot){display:none}
+  .page-home .w-in{bottom:calc(20px + var(--lift))}
+}
+/* "Walk in" (and a game's start button) shows once the world is on screen: before that a tap would lead nowhere */
+html.js:not(.w6-on) [data-walk]{visibility:hidden}
+/* a phone held sideways: the list of finds would lie under the up and down buttons */
+@media (pointer:coarse) and (max-height:480px){.w-finds ul{display:none}}
