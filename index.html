@@ -19,8 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@WellobyLLC">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-<link rel="preload" href="fonts/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/home-spawn-pc.webp" as="image" type="image/webp" media="(min-width: 821px)" fetchpriority="high">
+<link rel="preload" href="media/home-spawn-ph.webp" as="image" type="image/webp" media="(max-width: 820px)" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Welloby Anarchy","url":"https://welloby.com/","description":"Free public 2b2t-style Minecraft anarchy server hosted in Europe. Java 1.7.2 to 26.4 and Bedrock. The map never resets.","sameAs":["https://discord.gg/cwHKDtXQWD","https://x.com/WellobyLLC","https://www.tiktok.com/@wellobyanarchy","https://www.instagram.com/welloby_official/","https://t.me/wellobyanarchy","https://www.youtube.com/@wellobyanarchy"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it cracked? Can I use TLauncher?","acceptedAnswer":{"@type":"Answer","text":"Yes. You do not need a paid Minecraft account. Cracked (offline) launchers such as TLauncher work, and premium accounts work too. Every player, premium included, makes a password the first time they join. The password protects your name."}},{"@type":"Question","name":"Are hacked clients allowed?","acceptedAnswer":{"@type":"Answer","text":"Yes, and so is xray. There are no gameplay rules. The anticheat only stops things that break the server."}},{"@type":"Question","name":"Which versions work?","acceptedAnswer":{"@type":"Answer","text":"On Java Edition, versions 1.7.2 to 26.4 work. 26.4 is recommended. On Bedrock Edition (phone, tablet, console, Windows), use the address bedrock.welloby.com and the port 25658."}},{"@type":"Question","name":"How do I join on a phone or console?","acceptedAnswer":{"@type":"Answer","text":"Use Minecraft Bedrock Edition. Choose Play, then Servers, then Add Server. Enter the address bedrock.welloby.com and the port 25658. Join, make a password and type /accept. Some consoles hide the Add Server button. If yours does, ask in #general on Discord. Voice chat works on Java only."}},{"@type":"Question","name":"Is there a queue?","acceptedAnswer":{"@type":"Answer","text":"A queue forms only when the server is full. There is no whitelist."}},{"@type":"Question","name":"I lost my password. What can I do?","acceptedAnswer":{"@type":"Answer","text":"There is no automatic password reset. If you added an email or linked Discord, ask on Discord. That is how you prove the account is yours. Still logged in? Protect the account now. Type /email add and then your email two times, or type /discord link and send the 4-digit code to the Discord bot. Forgot your password for this website? Use Forgot your password? on the sign-in page."}}]}</script>
 <link rel="icon" href="media/favicon.ico" sizes="any">
@@ -41,6 +42,7 @@
 <link rel="stylesheet" href="assets/site.css?v=c8d0dc311c">
 <link rel="stylesheet" href="assets/community.css?v=e5d50d5b49">
 <link rel="stylesheet" href="assets/rules.css?v=fce520bc2f">
+<link rel="stylesheet" href="assets/home.css?v=1566c19d67">
 <script defer src="assets/data.js?v=3b95f64e25"></script>
 <script defer src="assets/site.js?v=82ba15a883"></script>
 <script defer src="assets/extras.js?v=b6933030f0"></script>
@@ -49,6 +51,8 @@
 <script defer src="assets/community-core.js?v=782ac95bd3"></script>
 <script defer src="assets/motion.js?v=88f5eff4a6"></script>
 <script defer src="assets/rules.js?v=f1f8d14c00"></script>
+<script defer src="assets/world.js?v=184bb0aa9f"></script>
+<script defer src="assets/home.js?v=ce66b70f82"></script>
 </head>
 <body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
@@ -132,77 +136,100 @@
 <div class="bar-sub"><nav class="parts parts-sub" aria-label="Site"><a href="#top" aria-current="page">Welloby</a><a href="community.html">Community</a><a href="servers.html">Server list</a></nav><div class="frame acct-row"><span class="acct-slot" data-account><a class="acct-in" href="community.html#/login">Sign in</a><a class="btn-out acct-join" href="community.html#/register">Create account</a></span></div></div>
 <nav class="local local-home" aria-label="On the Welloby page"><div class="frame local-row"><div class="bar-nav"><a href="#join">How to join</a><a href="rules.html">Rules</a><a href="#faq">FAQ</a><a href="map.html#map">Map</a><a href="games.html">Games</a><a href="#vote">Vote</a><a href="#donate">Donate</a></div></div></nav>
 
-<main id="main">
+<main id="main" class="hm">
 
-<!-- FIRST SCREEN: the slogan on the painting, what Welloby is in one sentence, both addresses with Copy and the live
-     status, the two big buttons to the other two parts of the site, the quiet buttons and the still facts.
-     On short phone screens the big buttons move above the address card (site.css); the keyboard meets the card first. -->
-<section class="first" aria-labelledby="first-title">
-  <div class="first-top">
-    <!-- phones get a 1200 x 360 band (56 KB), never the big painting (F60) -->
-    <div class="first-pic"><picture><source media="(max-width: 959px)" srcset="media/watchtower-band.webp" width="1200" height="360"><img src="media/watchtower-1100.webp" srcset="media/watchtower-1100.webp 1100w, media/watchtower.webp 1672w" sizes="56vw" width="1100" height="619" alt="A ruined block watchtower and a broken stone bridge above a lava gorge at dusk." fetchpriority="high" decoding="async"></picture></div>
-    <div class="frame first-head">
-      <h1 id="first-title" class="slogan"><span class="slogan-kick">Welloby Anarchy · Minecraft anarchy server for Java and Bedrock<span class="sr-only">:</span></span> <span>One map.</span> <span>No resets.</span></h1>
+<!-- FIRST SCREEN: the real spawn, live in the browser (assets/world.js). Stand there, then walk in. Without WebGL, with
+     data saver or on very small devices the still picture shows instead and "Walk in" is hidden. -->
+<section class="w-hero" data-hero aria-labelledby="first-title">
+  <canvas class="w-cv" data-world role="img" aria-label="The Welloby spawn in 3D: cobblestone cliffs stacked by players, at sunset"></canvas>
+  <canvas class="w-bits" data-wbits aria-hidden="true"></canvas>
+  <div class="w-shade"></div>
+  <p class="tag mono" data-tag="top" hidden>Stacked by players up to the build limit, Y 319</p>
+  <div class="w-in" data-w-in>
+    <h1 id="first-title" class="w-h1"><span class="mono w-k">Welloby Anarchy · Minecraft anarchy server for Java and Bedrock<span class="sr-only">:</span></span> <span class="word" aria-hidden="true">Welloby</span> <span class="w-slogan">One map. No resets.</span></h1>
+    <p class="intro-l"><span class="when-world">This is not a video. It is our real spawn. Walk in and break something.</span><span class="when-flat">This is our real spawn, built up by players since 6 September 2026.</span></p>
+    <p class="btns"><button type="button" class="pill pill-big" data-walk>Walk in</button><button type="button" class="pill pill-big pill-bone" data-copy="mc.welloby.com" data-copy-label="mc.welloby.com" data-copy-where="In Minecraft, choose Multiplayer, then Add Server, and paste it into Server Address." aria-label="Copy the Java address, mc.welloby.com"><span class="when-idle">Copy <span translate="no">mc.welloby.com</span></span><span class="when-copied">Copied</span></button><a class="pill pill-big pill-ghost pill-map" href="map.html#map"><i></i>Live map</a></p>
+    <p class="hero-foot mono">Spawn as it stood on 20 December 2026<span class="when-world"> · what you do here stays in your browser</span></p>
+  </div>
+  <!-- shown while you are inside -->
+  <div class="w-hud" data-w-hud>
+    <i class="w-x" aria-hidden="true"></i>
+    <p class="w-xyz mono" data-xyz></p>
+    <div class="w-finds" data-finds>
+      <p class="mono w-finds-h"><b data-found>0</b> / 6 found</p>
+      <ul>
+        <li data-find="break">Break a block</li>
+        <li data-find="place">Place a block</li>
+        <li data-find="xray">Turn on x-ray</li>
+        <li data-find="boom">Light TNT</li>
+        <li data-find="death">Fall from high up</li>
+        <li data-find="top">Fly to the top</li>
+      </ul>
+    </div>
+    <div class="w-toast" data-toast role="status"><b></b><span></span></div>
+    <div class="hot w-hot" data-hot>
+      <button type="button" tabindex="-1" data-slot="cobblestone" class="is-on"><i></i><kbd>1</kbd></button>
+      <button type="button" tabindex="-1" data-slot="obsidian"><i></i><kbd>2</kbd></button>
+      <button type="button" tabindex="-1" data-slot="tnt"><i></i><kbd>3</kbd></button>
+    </div>
+    <p class="w-keys mono" data-keys>WASD move · Space jump · F fly · E fast · hold click break · right click place · X xray · C copy address · M sound · Esc leave</p>
+    <div class="w-touch" data-touch>
+      <div class="w-joy" data-joy><i></i></div>
+      <div class="w-tb"><button type="button" tabindex="-1" data-t="down">↓</button><button type="button" tabindex="-1" data-t="up">↑</button><button type="button" tabindex="-1" data-t="fly">Fly</button><button type="button" tabindex="-1" data-t="place">Place</button><button type="button" tabindex="-1" data-t="xray">X-ray</button><button type="button" tabindex="-1" data-t="mute">Sound</button><button type="button" tabindex="-1" data-t="break">Break</button></div>
+      <button type="button" tabindex="-1" class="w-leave pill" data-leave>Leave</button>
     </div>
   </div>
-  <div class="frame first-in">
-    <p class="first-say">Welloby is a free Minecraft anarchy server for Java and Bedrock: no gameplay rules, cracked accounts work, and the map never resets.</p>
-
-    <section class="ipcard ipcard-first cut" aria-labelledby="ip-title">
-      <div class="ipcard-head">
-        <h2 class="ipcard-title" id="ip-title">Server address (IP)</h2>
-        <p class="live"><span class="sr-only">Server status: </span><i class="lamp" data-status-lamp data-state="loading" aria-hidden="true"></i><span data-status-short>Checking</span><span class="players" data-players hidden></span></p>
-      </div>
-      <div class="iprow iprow-java">
-        <p class="ip-who">Computer (Java Edition)</p>
-        <p class="ip-ver">Versions 1.7.2 to 26.4</p>
-        <div class="ipfield"><code translate="no">mc.welloby.com</code><button type="button" class="btn-main" data-copy="mc.welloby.com" data-copy-label="mc.welloby.com" data-copy-where="In Minecraft, choose Multiplayer, then Add Server, and paste it into Server Address." aria-label="Copy the Java address, mc.welloby.com"><svg class="i when-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i when-copied" aria-hidden="true"><use href="#i-check"/></svg><span class="when-idle">Copy</span><span class="when-copied">Copied</span></button></div>
-      </div>
-      <div class="iprow iprow-bed">
-        <p class="ip-who">Phone, tablet, console, Windows (Bedrock)</p>
-        <div class="ipfield"><code translate="no">bedrock.welloby.com</code><button type="button" class="btn-main" data-copy="bedrock.welloby.com" data-copy-label="bedrock.welloby.com" data-copy-where="In Minecraft, choose Play, then Servers, then Add Server, and paste it into Server Address. The port is 25658." aria-label="Copy the Bedrock address, bedrock.welloby.com"><svg class="i when-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i when-copied" aria-hidden="true"><use href="#i-check"/></svg><span class="when-idle">Copy</span><span class="when-copied">Copied</span></button></div>
-        <div class="ipfield ipfield-port"><span class="ipfield-k">Port</span><code translate="no">25658</code><button type="button" class="btn-out" data-copy="25658" data-copy-label="the port, 25658" data-copy-where="Paste it into Port, under the server address." aria-label="Copy the Bedrock port, 25658"><svg class="i when-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i when-copied" aria-hidden="true"><use href="#i-check"/></svg><span class="when-idle">Copy port</span><span class="when-copied">Copied</span></button></div>
-      </div>
-    </section>
-
-    <!-- the other two parts of the site, one account for both; id="community" so old #community links land here -->
-    <nav class="bigbtns" aria-label="More from Welloby">
-      <a class="bigbtn" id="community" href="community.html">
-        <span class="bigbtn-h">Community<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></span>
-        <span class="bigbtn-say">Clans, the forum, players and messages</span>
-      </a>
-      <a class="bigbtn" href="servers.html">
-        <span class="bigbtn-h">Server list<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></span>
-        <span class="bigbtn-say">Find Minecraft servers and list your own</span>
-      </a>
-    </nav>
-
-    <!-- Help is here as a named button: the floating Help steps aside while the address card is in view -->
-    <p class="first-acts">
-      <a class="btn-out" href="#join"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>How to join</a>
-      <a class="btn-out" href="https://discord.gg/cwHKDtXQWD" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-discord"/></svg>Discord</a>
-      <button type="button" class="btn-out" data-ask=""><svg class="face" aria-hidden="true"><use href="#i-face"/></svg>Help</button>
-    </p>
-
-    <!-- still facts; id="world" lands old #world links here while scripts are off (site.js sends them on to faq.html) -->
-    <dl class="factrow" id="world">
-      <div><dt>Hosted</dt><dd>Europe, online 24/7</dd></div>
-      <div><dt>Map</dt><dd>Since 6 September 2026</dd></div>
-      <div><dt>Accounts</dt><dd>Cracked and premium</dd></div>
-      <div><dt>Game</dt><dd>Hard difficulty, no spawn protection</dd></div>
-      <div><dt>Open to all</dt><dd>No whitelist, no ranks, no shop</dd></div>
-    </dl>
-  </div>
+  <div class="w-flash" data-flash></div>
 </section>
 
-<!-- CREAM BACKGROUND: How to join, then Rules and FAQ -->
-<div class="cream">
 
-<section class="sec sec-join" id="join" aria-labelledby="join-title">
-  <div class="frame">
-    <h2 class="h-sec h-xl" id="join-title">How to join</h2>
+<!-- WHAT WELLOBY IS: one sentence, then the still facts in big letters; id="world" lands old #world links here while
+     scripts are off (site.js sends them on to faq.html) -->
+<section class="facts" aria-label="What Welloby is">
+  <p class="facts-say">Welloby is a free Minecraft anarchy server for Java and Bedrock: no gameplay rules, cracked accounts work, and the map never resets.</p>
+  <ul class="facts-l" id="world">
+    <li><b>Never reset.</b><span>The map opened on 6 September 2026<span data-day-wrap hidden>. Today is day <i data-day></i></span>.</span></li>
+    <li><b>Hacks allowed.</b><span>Hacked clients, xray and alts. Cracked and premium accounts both work.</span></li>
+    <li><b>No spawn protection.</b><span>Hard difficulty. You start within 100 blocks of spawn (0, 0), with five cookies. When you die, you drop your items.</span></li>
+    <li><b>Open to all.</b><span>No whitelist, no ranks, no shop.</span></li>
+    <li><b>Online 24/7.</b><span>Hosted in Europe. One short automatic restart a day, at 09:40 UTC.</span></li>
+  </ul>
+</section>
 
-    <div class="joinbox cut">
+<!-- THE ADDRESS: both addresses with Copy and the live status (same hooks as before: site.js fills the lamp and the
+     words, motion.js the player number exactly as the server reports it) -->
+<section class="ipz" aria-labelledby="ip-title">
+  <div class="addr-card" data-addr>
+    <div class="addr-head">
+      <h2 class="mono" id="ip-title">Server address (IP)</h2>
+      <p class="live"><span class="sr-only">Server status: </span><i class="lamp" data-status-lamp data-state="loading" aria-hidden="true"></i><span data-status-short>Checking</span><span class="players" data-players hidden></span></p>
+    </div>
+    <div class="addr-row">
+      <p class="addr-who"><b>Computer (Java Edition)</b><span>Versions 1.7.2 to 26.4</span></p>
+      <p class="addr-ip"><code translate="no">mc.welloby.com</code><button type="button" class="pill pill-big" data-copy="mc.welloby.com" data-copy-label="mc.welloby.com" data-copy-where="In Minecraft, choose Multiplayer, then Add Server, and paste it into Server Address." aria-label="Copy the Java address, mc.welloby.com"><span class="when-idle">Copy</span><span class="when-copied">Copied</span></button></p>
+    </div>
+    <div class="addr-row">
+      <p class="addr-who"><b>Phone, tablet, console, Windows (Bedrock)</b></p>
+      <p class="addr-ip"><code translate="no">bedrock.welloby.com</code><button type="button" class="pill pill-big" data-copy="bedrock.welloby.com" data-copy-label="bedrock.welloby.com" data-copy-where="In Minecraft, choose Play, then Servers, then Add Server, and paste it into Server Address. The port is 25658." aria-label="Copy the Bedrock address, bedrock.welloby.com"><span class="when-idle">Copy</span><span class="when-copied">Copied</span></button></p>
+      <p class="addr-ip addr-port"><span class="mono">Port</span><code translate="no">25658</code><button type="button" class="pill pill-line" data-copy="25658" data-copy-label="the port, 25658" data-copy-where="Paste it into Port, under the server address." aria-label="Copy the Bedrock port, 25658"><span class="when-idle">Copy port</span><span class="when-copied">Copied</span></button></p>
+    </div>
+    <p class="addr-acts">
+      <a class="pill pill-line" href="#join">How to join</a>
+      <a class="pill pill-line" href="https://discord.gg/cwHKDtXQWD" target="_blank" rel="noopener">Discord</a>
+      <button type="button" class="pill pill-line" data-ask="">Help</button>
+    </p>
+  </div>
+  <!-- the other two parts of the site, one account for both; id="community" so old #community links land here -->
+  <nav class="rows rows-2" aria-label="More from Welloby">
+    <a id="community" href="community.html"><span>Community</span><small>Clans, the forum, players and messages</small><b aria-hidden="true">→</b></a>
+    <a href="servers.html"><span>Server list</span><small>Find Minecraft servers and list your own</small><b aria-hidden="true">→</b></a>
+  </nav>
+</section>
+
+<!-- HOW TO JOIN: the same box as before (site.js's tab pattern: data-edition buttons, data-for panels) -->
+<section class="jn" id="join" aria-labelledby="join-title">
+  <h2 class="h" id="join-title">How to <em>join</em></h2>
+  <div class="joinbox">
       <!-- site.js's tab pattern (data-edition buttons, data-for panels), so its per-edition status check keeps working.
            The Bedrock list starts hidden, the way site.js leaves it; without scripts both lists show, each with its title. -->
       <div class="ed-pick">
@@ -285,47 +312,40 @@
         <button type="button" class="btn-out" data-invite><svg class="i when-idle" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i when-copied" aria-hidden="true"><use href="#i-check"/></svg><span class="when-idle">Copy an invite for a friend</span><span class="when-copied">Copied</span></button>
       </p>
     </div>
+  <p class="ru" lang="ru"><svg class="i" aria-hidden="true"><use href="#i-telegram"/></svg><span>Говорите по-русски? Есть Telegram-канал о <span translate="no">Welloby</span> на русском, его ведёт <span translate="no">MERmine</span>: <a href="https://t.me/welloby" target="_blank" rel="noopener" translate="no">t.me/welloby</a></span></p>
+</section>
 
-    <p class="ru" lang="ru"><svg class="i" aria-hidden="true"><use href="#i-telegram"/></svg><span>Говорите по-русски? Есть Telegram-канал о <span translate="no">Welloby</span> на русском, его ведёт <span translate="no">MERmine</span>: <a href="https://t.me/welloby" target="_blank" rel="noopener" translate="no">t.me/welloby</a></span></p>
+<!-- RULES -->
+<section class="rules" id="rules" aria-labelledby="rules-title">
+  <h2 class="h rules-h" id="rules-title">There are <em>no</em> gameplay rules.</h2>
+  <p class="rules-lead">That is what “anarchy” means here. The anticheat only stops things that break the server.</p>
+  <h3 class="mono rules-k">Allowed</h3>
+  <dl class="words">
+    <div><dt class="mono">Cheats</dt><dd><ul><li>Hacked clients</li><li>Xray</li><li>Alts</li></ul></dd></div>
+    <div><dt class="mono">Fighting</dt><dd><ul><li>PvP anywhere</li><li>Spawn camping</li><li>Traps</li><li>Lying in chat</li></ul></dd></div>
+    <div><dt class="mono">Bases</dt><dd><ul><li>Griefing</li><li>Stealing</li><li>Bedrock breaking</li><li>Pearl stasis</li></ul></dd></div>
+    <div><dt class="mono">Dupers</dt><dd><ul><li>TNT</li><li>Rail</li><li>Carpet</li><li>String</li><li>Sand</li></ul></dd></div>
+  </dl>
+  <h3 class="mono rules-k rules-k2">Gets you banned</h3>
+  <ul class="words words-red">
+    <li>Lag machines</li>
+    <li>Crash exploits</li>
+    <li>Illegal items</li>
+    <li>Slurs, spam or ads in chat</li>
+  </ul>
+  <p class="rules-n">Staff can still ban anyone, at any time, for any reason.</p>
+  <p><a class="pill pill-big" href="rules.html">Reports, appeals and Terms</a></p>
+</section>
+
+<!-- FAQ. Each row: a details element with no attributes, its summary (the question, no tags inside), then the answer
+     from the first p to the last p. build.py reads exactly this form into the FAQ data for search engines; faq.html has
+     every other question. -->
+<section class="fq" id="faq" aria-labelledby="faq-title">
+  <div class="fq-head">
+    <h2 class="h" id="faq-title">FAQ</h2>
+    <p class="fq-lead">Top questions from new players.</p>
   </div>
-</section>
-
-<div class="frame duo duo-rl">
-
-<section class="rl rl-home" id="rules" aria-labelledby="rules-title">
-  <div class="rl-sparks" aria-hidden="true"><i style="--x:6%;--s:6px;--d:9s;--w:-2s;--m:30px"></i><i style="--x:17%;--s:4px;--d:12s;--w:-7s;--m:-20px"></i><i style="--x:28%;--s:8px;--d:10s;--w:-5s;--m:40px"></i><i style="--x:39%;--s:4px;--d:14s;--w:-1s;--m:24px"></i><i style="--x:52%;--s:6px;--d:11s;--w:-8s;--m:-34px"></i><i style="--x:63%;--s:4px;--d:9s;--w:-4s;--m:18px"></i><i style="--x:74%;--s:8px;--d:13s;--w:-10s;--m:-26px"></i><i style="--x:85%;--s:6px;--d:10s;--w:-3s;--m:22px"></i><i style="--x:94%;--s:4px;--d:12s;--w:-6s;--m:-30px"></i></div>
-  <h2 class="rl-h" id="rules-title"><span style="--i:0">There</span> <span style="--i:1">are</span> <em>no</em> <span style="--i:2">gameplay</span> <span style="--i:3">rules.</span></h2>
-  <p class="rl-lead">That is what “anarchy” means here. The anticheat only stops things that break the server.</p>
-<div class="rl-boxes" data-rl>
-  <section class="rl-box rl-yes" aria-labelledby="rl-yes-t">
-    <h3 class="rl-t" id="rl-yes-t"><i aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></i>Allowed</h3>
-    <dl class="rl-groups">
-      <div><dt>Cheats</dt><dd><ul><li>Hacked clients</li><li>Xray</li><li>Alts</li></ul></dd></div>
-      <div><dt>Fighting</dt><dd><ul><li>PvP anywhere</li><li>Spawn camping</li><li>Traps</li><li>Lying in chat</li></ul></dd></div>
-      <div><dt>Bases</dt><dd><ul><li>Griefing</li><li>Stealing</li><li>Bedrock breaking</li><li>Pearl stasis</li></ul></dd></div>
-      <div><dt>Dupers</dt><dd><ul><li>TNT</li><li>Rail</li><li>Carpet</li><li>String</li><li>Sand</li></ul></dd></div>
-    </dl>
-  </section>
-  <section class="rl-box rl-no" aria-labelledby="rl-no-t">
-    <h3 class="rl-t" id="rl-no-t"><i aria-hidden="true"><svg class="i"><use href="#i-x"/></svg></i>Gets you banned</h3>
-    <ul class="rl-bans">
-      <li><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Lag machines</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Crash exploits</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Illegal items</li>
-      <li><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Slurs, spam or ads in chat</li>
-    </ul>
-    <p class="rl-fine">Staff can still ban anyone, at any time, for any reason.</p>
-  </section>
-</div>
-  <a class="btn-main" href="rules.html">Reports, appeals and Terms<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a>
-</section>
-
-<section class="sec-duo" id="faq" aria-labelledby="faq-title">
-  <h2 class="h-sec" id="faq-title">FAQ</h2>
-  <p class="lead">Top questions from new players.</p>
-  <!-- Each row: a details element with no attributes, its summary (the question, no tags inside), then the answer from
-       the first p to the last p. build.py reads exactly this form into the FAQ data for search engines; faq.html has
-       every other question. -->
+  <div class="fq-body">
   <div class="qa">
 <details><summary>Is it cracked? Can I use TLauncher?</summary><p>Yes. You do not need a paid Minecraft account. Cracked (offline) launchers such as <span translate="no">TLauncher</span> work, and premium accounts work too.</p> <p>Every player, premium included, makes a password the first time they join. The password protects your name.</p></details>
 <details><summary>Are hacked clients allowed?</summary><p>Yes, and so is xray. There are no gameplay rules. The anticheat only stops things that break the server.</p></details>
@@ -341,45 +361,33 @@
       <a class="btn-out" href="https://discord.gg/cwHKDtXQWD" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-discord"/></svg>Ask on Discord</a>
     </p>
   </div>
-</section>
-
-</div>
-</div>
-
-<!-- EXPLORE: three picture cards, each with its own page. The ids map, games, planner, watch and brand let old links
-     land here while scripts are off; with scripts on, site.js sends those links on to the new pages. -->
-<section class="sec sec-explore" aria-labelledby="explore-title">
-  <div class="frame">
-    <h2 class="h-sec" id="explore-title">Explore</h2>
-    <ul class="xcards">
-      <li><a class="xcard" id="map" href="map.html">
-        <span class="xcard-pic"><img src="media/map-spawn-2026-11-17.webp" width="512" height="512" alt="The Welloby world around spawn, seen from above on the 3D map." loading="lazy" decoding="async"></span>
-        <span class="xcard-txt">
-          <span class="xcard-h">3D map<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></span>
-          <span>See the area around spawn in live 3D. Players are never shown.</span>
-        </span>
-      </a></li>
-      <li><a class="xcard" id="games" href="games.html">
-        <span class="xcard-pic"><img src="media/explore-games.svg" width="480" height="280" alt="" loading="lazy" decoding="async"></span>
-        <span class="xcard-txt">
-          <span class="xcard-h">Games<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></span>
-          <span>Play <span translate="no">Spawn Guessr</span>, <span translate="no">Survive Spawn</span> and <span translate="no">Elytra Dive</span>, or try the <span id="planner">travel planner</span>. All in your browser.</span>
-        </span>
-      </a></li>
-      <li><a class="xcard" id="watch" href="watch.html">
-        <span class="xcard-pic"><img src="media/explore-watch.svg" width="480" height="280" alt="" loading="lazy" decoding="async"></span>
-        <span class="xcard-txt">
-          <span class="xcard-h">Watch and follow<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></span>
-          <span>Videos, creators, every Welloby account and the <span id="brand">brand kit</span>.</span>
-        </span>
-      </a></li>
-    </ul>
   </div>
 </section>
 
+<!-- PICTURES of spawn, then the three other things to do. The ids map, games, planner, watch and brand let old links
+     land here while scripts are off; with scripts on, site.js sends those links on to the new pages. -->
+<section class="gal" aria-labelledby="explore-title">
+  <h2 class="h gal-h">Spawn, <em>20 December.</em></h2>
+  <div class="gal-track" tabindex="0" aria-label="Six pictures of spawn; scroll sideways">
+    <figure><img src="media/home-p1.webp" width="1280" height="720" alt="The cobblestone cliffs at spawn seen from the east at sunset." loading="lazy" decoding="async"><figcaption class="mono">From the east, sunset</figcaption></figure>
+    <figure><img src="media/home-p2.webp" width="1280" height="720" alt="The flat top of the spawn cliffs, high above the ground." loading="lazy" decoding="async"><figcaption class="mono">On top, Y 316</figcaption></figure>
+    <figure><img src="media/home-p3.webp" width="1280" height="720" alt="The spawn cliffs from the east in the rain." loading="lazy" decoding="async"><figcaption class="mono">From the east, rain</figcaption></figure>
+    <figure><img src="media/home-p4.webp" width="1280" height="720" alt="Spawn from the south-west, early in the morning." loading="lazy" decoding="async"><figcaption class="mono">South-west, early morning</figcaption></figure>
+    <figure><img src="media/home-p5.webp" width="1280" height="720" alt="Spawn from the north-east in the rain." loading="lazy" decoding="async"><figcaption class="mono">North-east, rain</figcaption></figure>
+    <figure><img src="media/home-p6.webp" width="1280" height="720" alt="Looking south-west from the top of the cliffs." loading="lazy" decoding="async"><figcaption class="mono">On top, looking south-west</figcaption></figure>
+  </div>
+  <p class="gal-n mono">In-game screenshots from a copy of the map made on 20 December 2026</p>
+  <h2 class="mono gal-k" id="explore-title">Explore</h2>
+  <ul class="rows">
+    <li><a id="map" href="map.html"><span>3D map</span><small>See the area around spawn in live 3D. Players are never shown.</small><b aria-hidden="true">→</b></a></li>
+    <li><a id="games" href="games.html"><span>Games</span><small>Play <span translate="no">Spawn Guessr</span>, <span translate="no">Survive Spawn</span> and <span translate="no">Elytra Dive</span>, or try the <span id="planner">travel planner</span>. All in your browser.</small><b aria-hidden="true">→</b></a></li>
+    <li><a id="watch" href="watch.html"><span>Watch and follow</span><small>Videos, creators, every Welloby account and the <span id="brand">brand kit</span>.</small><b aria-hidden="true">→</b></a></li>
+  </ul>
+</section>
+
 <!-- DISCORD: the one orange section (its id stays "contact", for old links and the help bot) -->
-<section class="sec dband" id="contact" aria-labelledby="contact-title">
-  <div class="frame dband-grid">
+<section class="dc" id="contact" aria-labelledby="contact-title">
+  <div class="dband-grid">
     <div class="dband-main">
       <h2 class="h-sec" id="contact-title">Discord</h2>
       <p class="lead">Join the Welloby Discord to read the game chat live, report problems, appeal a ban, find the vote links and see who is online.</p>
@@ -387,7 +395,7 @@
       <h3 class="h-sub">Welloby on other sites</h3>
       <ul class="accts"><li><a href="https://www.tiktok.com/@wellobyanarchy" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-tiktok"/></svg><span><b>TikTok</b><span translate="no">@wellobyanarchy</span></span></a></li><li><a href="https://www.youtube.com/@wellobyanarchy" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-youtube"/></svg><span><b>YouTube</b><span translate="no">@wellobyanarchy</span></span></a></li><li><a href="https://www.instagram.com/welloby_official/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-instagram"/></svg><span><b>Instagram</b><span translate="no">@welloby_official</span></span></a></li><li><a href="https://t.me/wellobyanarchy" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-telegram"/></svg><span><b>Telegram</b><span translate="no">@wellobyanarchy</span></span></a></li><li><a href="https://x.com/WellobyLLC" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-xlogo"/></svg><span><b>X</b><span translate="no">@WellobyLLC</span></span></a></li></ul>
     </div>
-    <div class="where cut">
+    <div class="where">
       <h3>Where to post</h3>
       <ul class="where-list">
         <li><a href="https://discord.gg/cwHKDtXQWD" target="_blank" rel="noopener"><span class="where-what">A question</span><span class="where-to"><span class="chan" translate="no">#general</span></span></a></li>
@@ -402,10 +410,8 @@
 </section>
 
 <!-- VOTE AND DONATE: two cards -->
-<section class="sec sec-support" aria-label="Vote and donate">
-  <div class="frame support">
-
-    <div class="box" id="vote">
+<section class="vd" aria-label="Vote and donate">
+  <div class="box" id="vote">
       <h2 class="h-sec" id="vote-title">Vote</h2>
       <p>Votes move Welloby up the server lists. That is how new players find it.</p>
       <ol class="nsteps">
@@ -437,8 +443,7 @@
         <p class="mcr-place"><span class="mcr-label">MinecraftRanking: vote</span><a class="mcr-widget" data-server="1127" data-type="vote" href="https://minecraftranking.com/server/1127-welloby-anarchy">welloby anarchy on MinecraftRanking</a></p>
       </div>
     </div>
-
-    <div class="box" id="donate" data-tipjar>
+  <div class="box" id="donate" data-tipjar>
       <h2 class="h-sec" id="donate-title">Donate</h2>
       <p>Welloby is free and sells nothing. Donations help pay for hosting, upkeep and development. They are optional and buy no perks or advantages in the game.</p>
       <p class="give-acts" data-tip-acts><a class="btn-out btn-big" href="https://ko-fi.com/welloby" target="_blank" rel="noopener" data-tip="kofi"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span>Donate on <span translate="no">Ko-fi</span></span></a><a class="btn-out btn-big" href="https://buymeacoffee.com/welloby" target="_blank" rel="noopener" data-tip="bmc"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span>Donate on <span translate="no">Buy Me a Coffee</span></span></a></p>
@@ -450,9 +455,10 @@
       <!-- "Help without paying" (vote, follow, post a clip, copy an invite, share this site) is on the Supporters page -->
       <p><a class="textlink" href="community.html#/supporters">See the supporters and other ways to help<svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a></p>
     </div>
-
-  </div>
 </section>
+
+<!-- the name once more; only for the eye -->
+<div class="end" aria-hidden="true"><p class="foot-word">Welloby</p></div>
 
 </main>
 

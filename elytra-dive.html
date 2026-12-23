@@ -42,13 +42,13 @@
 <script defer src="assets/community-core.js?v=782ac95bd3"></script>
 <script defer src="assets/motion.js?v=88f5eff4a6"></script>
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/home.css?v=d14f0ebf26">
+<link rel="stylesheet" href="assets/home.css?v=1566c19d67">
 <link rel="stylesheet" href="assets/play.css?v=5cdcb6347e">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Elytra Dive", "url": "https://welloby.com/elytra-dive", "description": "A free browser game with real elytra flight: glide down between the towers of a real Minecraft anarchy spawn and fly through every ring. Three rockets, best time wins.", "genre": "Flying game", "gamePlatform": "Web browser", "operatingSystem": "Any", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Welloby", "url": "https://welloby.com/"}, "image": "https://welloby.com/media/play-dive.jpg"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I steer?", "acceptedAnswer": {"@type": "Answer", "text": "With the mouse: you glide the way you look. Point the nose down to gain speed and pull up to climb; climbing costs speed, and too slow means you sink. Space fires a rocket, and you have three. A rocket never fires by itself."}}, {"@type": "Question", "name": "What ends the flight?", "acceptedAnswer": {"@type": "Answer", "text": "The last ring. Fly through all 22 rings in order; the clock stops at the last one. A missed ring costs 5 seconds. A crash costs 5 seconds and puts you back at the last ring you passed."}}, {"@type": "Question", "name": "Is this how an elytra works in Minecraft?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The flight uses the same numbers as the game, 20 steps a second: gliding, diving for speed, pulling up to climb, and firework rockets that push you the way you look."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Welloby", "item": "https://welloby.com/"}, {"@type": "ListItem", "position": 2, "name": "Games and tools", "item": "https://welloby.com/games"}, {"@type": "ListItem", "position": 3, "name": "Elytra Dive", "item": "https://welloby.com/elytra-dive"}]}</script>
 <script defer src="assets/world.js?v=184bb0aa9f"></script>
-<script defer src="assets/home.js?v=f857dbfa04"></script>
+<script defer src="assets/home.js?v=ce66b70f82"></script>
 <script defer src="assets/dive.js?v=a431109651"></script>
 <script defer src="assets/play.js?v=c24df9fef4"></script>
 <script>document.documentElement.dataset.game="dive"</script>
@@ -143,11 +143,11 @@
   
   <div class="w-in" data-w-in><h1 class="w-h1"><span class="mono w-k">Free browser game · Welloby Anarchy<span class="sr-only">:</span></span> <span class="word word-s">Elytra Dive</span></h1><p class="g-res" data-g-res hidden></p><p class="intro-l"><span class="when-world">Glide down between the towers of the real Welloby spawn and fly through every ring. Real elytra flight: nose down for speed, pull up to climb. Space fires a rocket, you have three.</span><span class="when-flat">This game needs 3D graphics, which this browser or device does not offer. The <a href="games.html">classic Elytra Dive</a> works everywhere.</span></p><div class="btns"><button type="button" class="pill pill-big" data-walk>Start flight</button><button type="button" class="pill pill-big pill-bone" data-g-share hidden>Share result</button><a class="pill pill-big pill-ghost" href="games.html">All games</a></div><p class="mono hero-foot">Best flight: <b data-g-best>none yet</b></p></div>
   <!-- shown while you are inside -->
-  <div class="w-hud" data-w-hud aria-hidden="true">
-    <i class="w-x"></i>
+  <div class="w-hud" data-w-hud>
+    <i class="w-x" aria-hidden="true"></i>
     <p class="w-xyz mono" data-xyz></p>
     <div class="g-hud" data-g-hud><p><b data-g-time>0.0</b><small>seconds</small></p><p><b><span data-g-dist>0</span><i>/22</i></b><small>rings</small></p><p><b data-g-speed>0</b><small>blocks a second</small></p><p><b data-g-rockets>3</b><small>rockets · Space</small></p><p class="mono g-note" data-g-note></p></div>
-    <div class="w-toast" data-toast><b></b><span></span></div>
+    <div class="w-toast" data-toast role="status"><b></b><span></span></div>
     <div class="hot w-hot" data-hot>
       <button type="button" tabindex="-1" data-slot="cobblestone" class="is-on"><i></i><kbd>1</kbd></button>
       <button type="button" tabindex="-1" data-slot="obsidian"><i></i><kbd>2</kbd></button>
