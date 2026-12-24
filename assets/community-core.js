@@ -698,7 +698,7 @@
   /* ---------- terms: every member accepts the current terms once, on the account ----------
      The account keeps the version it accepted (account.terms), so signing in on a new phone doesn't ask again. This
      browser keeps it too, for visitors and for an API from before accounts kept it. */
-  const TERMS = { version: "2026-12-24", label: "24 December 2026", key: "welloby.terms", url: "terms.html" };
+  const TERMS = { version: "2026-12-24b", label: "24 December 2026", key: "welloby.terms", url: "terms.html" };
   const termsAccepted = () => store.get(TERMS.key) === TERMS.version;
   const termsSaved = u => !!u && !!u.account && u.account.terms === TERMS.version;
   function acceptTerms() {
