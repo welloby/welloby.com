@@ -24,6 +24,7 @@
 ## links
 - [welloby.com](https://welloby.com/): the site with join steps, world facts and FAQ
 - [updates](https://welloby.com/updates): what changed in the game and on the website, newest first
+- [game chat](https://welloby.com/chat): the server's public chat, live; signed-in accounts can write into the game
 - [terms of use](https://welloby.com/terms): the terms for the server, the Discord and the website
 - [discord](https://discord.gg/cwHKDtXQWD)
 - [x / twitter](https://x.com/WellobyLLC)
