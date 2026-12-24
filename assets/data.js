@@ -37,7 +37,10 @@ window.WELLOBY = {
   "bmcOn": true,
   "paypal": "",
   "stateUrl": "",
-  "goal": 200,
+  "goal": 25,
+  "reward": "everyone gets double vote rewards for a weekend",
+  "counts": "Only Ko-fi donations count towards the goal.",
+  "reached": "Goal reached this month. Thank you!",
   "command": "/donate"
  },
  "contact": {

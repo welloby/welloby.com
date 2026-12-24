@@ -116,18 +116,26 @@
         const r = await fetch(url, { signal: ctl.signal, cache: "no-store", credentials: "omit" });
         if (!r.ok) throw new Error("state");
         const d = await r.json();
-        const goal = Number(d.goal) || Number(donate.goal) || 0, total = Math.max(0, Number(d.total) || 0);
+        /* The goal is this site's own (config.json): the reward text names that amount and the game pays the reward at it.
+           donate.stateUrl, if ever set, is another counter whose names and messages have not been through the word
+           filter: from there, the total and the count only. (The game's counter is reached through the site API, never
+           from a page: its address is private.) */
+        const relay = !!donate.stateUrl;
+        const goal = Number(donate.goal) || Number(d.goal) || 0, total = Math.max(0, Number(d.total) || 0);
         /* the bar only once someone has given this month; until then the sentence with the goal shows */
         if (goal > 0 && total > 0) {
-          const pct = Math.min(100, total / goal * 100);
+          const pct = Math.min(100, total / goal * 100), count = Math.max(0, Math.floor(Number(d.count) || 0));
           totalEl.textContent = money(total);
-          ofEl.textContent = "of " + money(goal) + " this month" + (d.count ? ", from " + fmt(d.count) + " supporter" + (d.count === 1 ? "" : "s") : "");
+          ofEl.textContent = "of " + money(goal) + " this month" + (count ? ", from " + fmt(count) + " supporter" + (count === 1 ? "" : "s") : "");
           fill.style.width = pct + "%";
           bar.setAttribute("aria-valuenow", String(Math.round(pct)));
           bar.setAttribute("aria-valuetext", money(total) + " of " + money(goal));
           goalEl.hidden = false; staticEl.hidden = true;
+          /* goal reached: the reward (one weekend) is not promised again for the rest of the month */
+          const rw = $("[data-goal-reward]", jar);
+          if (rw && rw.dataset.reached && total >= goal) rw.textContent = rw.dataset.reached;
         }
-        const recent = (Array.isArray(d.recent) ? d.recent : []).filter(x => x && !x.test && x.name && Number(x.amount) > 0).slice(0, 6);
+        const recent = (relay || !Array.isArray(d.recent) ? [] : d.recent).filter(x => x && !x.test && x.name && Number(x.amount) > 0).slice(0, 6);
         if (recent.length) {
           supList.innerHTML = recent.map(x => {
             const when = x.at ? new Date(x.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
