@@ -533,11 +533,11 @@ window.KEVZY_KB = [
     a: ["logos, profile pictures, the banner and the server icon are in the brand kit, free to use for videos and posts."], act: [["Brand kit", "go:#brand"]] },
   { id: "privacy", q: ["do you track me", "privacy", "cookies", "tracking", "data collection", "is this site safe", "what do you do with my email", "who sees my email"],
     k: ["privacy", "track", "tracking", "cookies", "data"], need: "listen",
-    a: ["no ads and no trackers. game scores stay in your browser. what you ask me is saved so the staff can improve my answers: in your kevzy chat if you're signed in (clear it any time in messages), or with no name if not. so don't tell me passwords. if you make an account, we keep your nickname, email, password (scrambled) and what you post. nobody else sees your email, and you can delete your account in settings."],
+    a: ["one ad link on a few pages. no ad networks, no trackers. game scores stay in your browser. what you ask me is saved so the staff can improve my answers: in your kevzy chat if you're signed in (clear it any time in messages), or with no name if not. so don't tell me passwords. if you make an account, we keep your nickname, email, password (scrambled) and what you post. nobody else sees your email, and you can delete your account in settings."],
     act: [["Privacy page", "page:privacy.html"]] },
   { id: "privacy", q: ["do you track me", "privacy", "cookies", "tracking", "data collection", "is this site safe", "what do you do with my email", "who sees my email"],
     k: ["privacy", "track", "tracking", "cookies", "data"], need: "!listen",
-    a: ["no ads and no trackers. game scores stay in your browser. what you ask me is saved so the staff can improve my answers: in your kevzy chat if you're signed in (clear it any time in messages), or with no name if not. so don't tell me passwords. if you make an account, we keep your nickname, email, password (scrambled) and what you post. nobody else sees your email, and you can delete your account in settings."],
+    a: ["one ad link on a few pages. no ad networks, no trackers. game scores stay in your browser. what you ask me is saved so the staff can improve my answers: in your kevzy chat if you're signed in (clear it any time in messages), or with no name if not. so don't tell me passwords. if you make an account, we keep your nickname, email, password (scrambled) and what you post. nobody else sees your email, and you can delete your account in settings."],
     act: [["Privacy page", "page:privacy.html"]] },
 
   // ---------- kevzy himself ----------
