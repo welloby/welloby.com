@@ -1,5 +1,6 @@
-/* Welloby game chat: the server's public chat, live on the site. Runs on the home page (the box, [data-gamechat="box"])
-   and on chat.html ([data-gamechat="page"], with the write box). It needs community-core.js (window.WC) for the API
+/* Welloby game chat: the server's public chat, live on the site. Runs on the home page (the window on the first screen,
+   [data-gamechat="hero"], with a write box; the box further down, [data-gamechat="box"], shows the same lines over the same
+   connection) and on chat.html ([data-gamechat="page"], with the write box). It needs community-core.js (window.WC) for the API
    address and the sign-in. Nothing shows until the site API says the chat is on (health: gamechat), and nothing runs
    in the phone apps (html.in-app). Every line is put on the page as text, never as markup.
 
@@ -7,9 +8,11 @@
    website line {"t":"sent"} or {"t":"no"}. A line is written with POST /gamechat/say. The plan: chat-plan.md. */
 (function () {
   "use strict";
-  var d = document, root = d.querySelector("[data-gamechat]"), WC = window.WC;
+  var d = document, root = d.querySelector('[data-gamechat="hero"]') || d.querySelector("[data-gamechat]"), WC = window.WC;
   if (!root) return;
-  var PAGE = root.getAttribute("data-gamechat") === "page";
+  var PAGE = root.getAttribute("data-gamechat") === "page", HERO = root.getAttribute("data-gamechat") === "hero", WRITE = PAGE || HERO;
+  var low = HERO ? d.querySelector('[data-gamechat="box"]') : null;   // the lower box: fed from here, no connection of its own
+  var lowLog = low && low.querySelector("[data-gc-log]"), lowState = low && low.querySelector("[data-gc-state]"), lowKeep = low ? Number(low.getAttribute("data-max")) || 8 : 0;
   var $ = function (s) { return root.querySelector(s); };
   var log = $("[data-gc-log]"), state = $("[data-gc-state]"), offNote = d.querySelector("[data-gc-off]"), panel = $("[data-gc-panel]") || root;
   var form = $("[data-gc-form]"), input = form && form.querySelector("input"), sendBtn = form && form.querySelector("button");
@@ -66,6 +69,10 @@
     while (log.children.length > KEEP) log.removeChild(log.firstChild);
     if (!log.children.length) log.appendChild(el("li", "gc-l gc-sys gc-none", "Nobody has said anything yet today."));
     else if (n) { var none = log.querySelector(".gc-none"); if (none) none.remove(); }
+    if (lowLog) {   // the same newest lines in the lower box
+      lowLog.textContent = "";
+      [].slice.call(log.children, -lowKeep).forEach(function (li) { lowLog.appendChild(li.cloneNode(true)); });
+    }
     if (stick) log.scrollTop = log.scrollHeight;
     else if (n && fresh) fresh.hidden = false;
   }
@@ -75,7 +82,7 @@
   }
 
   /* ---------- what the page says about the connection ---------- */
-  function say(s, text) { state.setAttribute("data-s", s); state.textContent = text; }
+  function say(s, text) { [state, lowState].forEach(function (e) { if (e) { e.setAttribute("data-s", s); e.textContent = text; } }); }
   function show() {
     if (!ws || ws.readyState !== 1) return;
     if (gameOn) say("live", "Live");
@@ -150,12 +157,12 @@
   var cool = 0;
   function tell(text) { if (!note) return; note.textContent = text || ""; note.hidden = !text; }
   function box() {
-    if (!PAGE || !form) return;
+    if (!WRITE || !form) return;
     var me = WC.me(), live = !!ws && ws.readyState === 1;
     form.hidden = !me;
     signin.hidden = !!me;
     asLine.hidden = !me;
-    if (me) asLine.textContent = "You write as " + me.name + ". In the game and in our Discord it shows as [Web] " + me.name + ".";
+    if (me) asLine.textContent = PAGE ? "You write as " + me.name + ". In the game and in our Discord it shows as [Web] " + me.name + "." : "Shows in the game as [Web] " + me.name;
     var can = !!me && live && gameOn && Date.now() >= cool;
     input.disabled = !me || !live || !gameOn;
     sendBtn.disabled = !can;
@@ -168,7 +175,7 @@
     delete pending[o.id];
     tell(o.t === "no" ? (WHY[o.why] || WHY.filter) : "");
   }
-  if (PAGE && form) {
+  if (WRITE && form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var text = input.value.replace(/\s+/g, " ").trim();
@@ -197,7 +204,13 @@
     var h = WC.health();
     if (!h || !h.gamechat) { off(); return; }
     root.hidden = false;
-    if (PAGE) { box(); connect(); return; }
+    if (low) low.hidden = false;
+    if (WRITE) box();
+    if (PAGE) { connect(); return; }
+    // Kevzy's bubble waits while the window is in the bottom part of a small screen (look.css)
+    if (HERO && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      d.documentElement.classList.toggle("gch-under", es[es.length - 1].isIntersecting);
+    }, { rootMargin: "-70% 0px 0px 0px" }).observe(root);
     // the home box opens its connection when it comes into view, so a visit that never scrolls there costs nothing
     if (!("IntersectionObserver" in window)) { seen = true; connect(); return; }
     var io = new IntersectionObserver(function (es) {
