@@ -19,6 +19,20 @@
     const to = movedTo(location.hash.slice(1));
     if (to) { location.replace(to); return; }
     addEventListener("hashchange", () => { const t = movedTo(location.hash.slice(1)); if (t) location.replace(t); });
+    // one address for the home page: welloby.com/, never /index.html or #top (older links and saved copies of them)
+    const tidy = () => {
+      const path = location.pathname.replace(/\/index\.html$/, "/"), hash = location.hash === "#top" ? "" : location.hash;
+      if (path !== location.pathname || hash !== location.hash) try { history.replaceState(history.state, "", path + location.search + hash); } catch (e) { /* the address stays as it is */ }
+    };
+    tidy();
+    // the logo on the home page itself: back to the top, without loading the page again
+    document.addEventListener("click", e => {
+      const a = e.target.closest && e.target.closest('a[href="/"]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      scrollTo(0, 0);
+      try { history.replaceState(history.state, "", location.pathname.replace(/index\.html$/, "")); } catch (x) { /* the address stays as it is */ }
+    });
   }
 
   /* ---------- the Copied message: says where to paste (data-copy-where), stays 5 s, a tap closes it ---------- */
