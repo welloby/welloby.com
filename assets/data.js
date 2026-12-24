@@ -58,7 +58,7 @@ window.WELLOBY = {
    "platform": "tiktok",
    "id": "7707114976057527566",
    "url": "https://www.tiktok.com/@wellobyanarchy/video/7707114976057527566",
-   "title": "No rules, hacked clients allowed, and the map never resets",
+   "title": "No rules, and the map never resets",
    "by": "Welloby"
   },
   {

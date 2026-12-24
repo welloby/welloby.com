@@ -1362,7 +1362,7 @@
 
   /* ======================================================== SERVER LIST */
   const STAG = { anarchy: "Anarchy", survival: "Survival", smp: "SMP", pvp: "PvP", factions: "Factions", skyblock: "Skyblock", creative: "Creative",
-    minigames: "Minigames", prison: "Prison", hardcore: "Hardcore", cracked: "Cracked", modded: "Modded", rpg: "RPG", towny: "Towny", lifesteal: "Lifesteal",
+    minigames: "Minigames", prison: "Prison", hardcore: "Hardcore", cracked: "Offline mode", modded: "Modded", rpg: "RPG", towny: "Towny", lifesteal: "Lifesteal",
     economy: "Economy", vanilla: "Vanilla", bedrock: "Bedrock" };
   const REGION = { europe: "Europe", "north-america": "North America", "south-america": "South America", asia: "Asia", oceania: "Oceania", africa: "Africa", global: "Worldwide" };
   const EDITION = { java: "Java", bedrock: "Bedrock", both: "Java and Bedrock" };
@@ -1680,7 +1680,7 @@
     const r = listRule();
     const points = [
       ["Free. No paid ranks, ever", "Listing is free, and so is everything else on the list. Nobody can pay for a higher place, a sponsored spot or extra votes. The \u2605 marks a server the staff chose to feature, and it is never sold."],
-      ["Cracked and anarchy servers welcome", "Offline-mode servers, anarchy servers and small survival servers are as welcome as any other. Java, Bedrock or both."],
+      ["Anarchy and small servers welcome", "Anarchy servers and small survival servers are as welcome as any other. Java, Bedrock or both."],
       ["Prove it is yours with a code in the MOTD", "Put a short code in your server's MOTD, press Check, then take it out again. Your listing gets a check mark. If someone else listed your server first, the listing moves to you, votes included."],
       ["Vote rewards, with a test button", "If your server has a vote listener (the kind vote sites use, set up with a token), enter its port and token and press Send a test vote. From then on every vote reaches your server with the voter's in-game name, and your reward plugin hands out the reward."],
       ["A voter's network address is never passed on", "Your server gets the voter's in-game name and nothing else about them. We never pass a voter's network address to a listed server."],
@@ -2134,8 +2134,8 @@
           ${people}
           ${d.more ? '<p class="chat-older"><button type="button" class="btn btn-line btn-s" data-older>Show older messages</button></p>' : ""}
           <ol class="msglist" data-list>${listHTML(msgs)}</ol>
-          ${ch.kind === "bot" ? `<div class="chat-empty kz-empty" data-emptychat${msgs.length ? " hidden" : ""}><p class="muted">I'm Kevzy, the help bot. Ask me anything about Welloby: joining, rules, hacks, the map, or this website's accounts and clans.</p>
-            <div class="kz-chips">${["how do i join", "is it cracked", "what are the rules", "how do i join a clan"].map(q => `<button type="button" class="kz-chip" data-kzask="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`
+          ${ch.kind === "bot" ? `<div class="chat-empty kz-empty" data-emptychat${msgs.length ? " hidden" : ""}><p class="muted">I'm Kevzy, the help bot. Ask me anything about Welloby: joining, rules, mods, the map, or this website's accounts and clans.</p>
+            <div class="kz-chips">${["how do i join", "how do i register", "what are the rules", "how do i join a clan"].map(q => `<button type="button" class="kz-chip" data-kzask="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`
             : `<p class="chat-empty muted" data-emptychat${msgs.length ? " hidden" : ""}>No messages yet. Say hello.</p>`}
           <p class="chat-newpill" data-newpill hidden><button type="button" class="btn btn-lava btn-s" data-jump>New messages</button></p>
         </div></div>

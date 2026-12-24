@@ -48,7 +48,7 @@
   const FACTS = {
     break: ['No spawn protection.', 'On the real server that block stays broken.'],
     place: ['No ranks. No shop.', 'No whitelist either. Everybody starts the same.'],
-    xray: ['Hacks allowed.', 'Hacked clients, xray and alts. Cracked accounts work too.'],
+    xray: ['Mods allowed.', 'Client mods and alts are allowed.'],
     boom: ['Never reset.', 'On the real server that hole stays. The map opened on 6 September 2026.'],
     death: ['You drop your items.', 'That fall killed you. You start again within 100 blocks of X 0, Z 0, with five cookies. Hard difficulty.'],
     top: ['Built by players.', 'These towers were put here by players, up to the build limit at Y 319.']

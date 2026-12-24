@@ -537,9 +537,9 @@
     if (started) return;
     started = true;
     var v = vars();
-    var row = bubble("bot", rich(fill("yo, i'm {name}. ask me anything about welloby: joining, rules, hacks, money, the map, or this website's accounts and clans. i also do nether coords and travel times.", v)));
+    var row = bubble("bot", rich(fill("yo, i'm {name}. ask me anything about welloby: joining, rules, mods, money, the map, or this website's accounts and clans. i also do nether coords and travel times.", v)));
     actions(row, [["Copy {ip}", "copy:{ip}"]], v);
-    chips(["how do i join", "is it cracked", "what are the rules", "how do i join a clan"]);
+    chips(["how do i join", "how do i register", "what are the rules", "how do i join a clan"]);
     history();
   }
   function open(question) {
