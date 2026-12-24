@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="assets/site.css?v=c8d0dc311c">
 <link rel="stylesheet" href="assets/community.css?v=e5d50d5b49">
 <link rel="stylesheet" href="assets/rules.css?v=fce520bc2f">
-<link rel="stylesheet" href="assets/look.css?v=5710ce423d">
+<link rel="stylesheet" href="assets/look.css?v=61dec5c354">
 <link rel="stylesheet" href="assets/home.css?v=1566c19d67">
 <script defer src="assets/data.js?v=9cfe341f73"></script>
 <script defer src="assets/site.js?v=82ba15a883"></script>
@@ -51,7 +51,7 @@
 <script defer src="assets/kevzy-kb.js?v=121b529d4e"></script>
 <script defer src="assets/kevzy.js?v=752330f805"></script>
 <script defer src="assets/community-core.js?v=26846c7438"></script>
-<script defer src="assets/chat.js?v=a393b5c736"></script>
+<script defer src="assets/chat.js?v=00afee056a"></script>
 <script defer src="assets/motion.js?v=88f5eff4a6"></script>
 <script defer src="assets/rules.js?v=f1f8d14c00"></script>
 <script defer src="assets/world.js?v=184bb0aa9f"></script>
@@ -183,6 +183,17 @@
     </div>
   </div>
   <div class="w-flash" data-flash></div>
+</section>
+<!-- the live game chat, on the first screen (assets/chat.js). Hidden until the site API says the chat is on, in the apps
+     and while you are inside the 3D spawn. On small screens it stands right under the first screen. -->
+<section class="gch" id="chat" aria-labelledby="gch-title" data-gamechat="hero" data-max="60" hidden>
+  <div class="gch-top"><h2 class="gch-h" id="gch-title">Game chat</h2><p class="mono gc-state" data-gc-state role="status">Connecting</p><a class="gch-all" href="chat.html">Open chat</a></div>
+  <ol class="gc-log" data-gc-log role="log" aria-live="off" aria-label="Game chat, newest at the bottom" tabindex="0"></ol>
+  <p class="gc-newp"><button type="button" class="pill gc-new" data-gc-new hidden>New lines</button></p>
+  <form class="gc-form" data-gc-form hidden><label class="sr-only" for="gc-text">Your line for the game chat</label><input id="gc-text" name="text" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Write into the game"><button class="pill" type="submit">Send</button></form>
+  <p class="gc-as" data-gc-as hidden></p>
+  <p class="gc-in" data-gc-signin hidden><a class="pill pill-bone" href="community.html#/login">Sign in to write</a></p>
+  <p class="gc-note" data-gc-note role="status" hidden></p>
 </section>
 
 
@@ -386,17 +397,6 @@
     <li><a href="updates.html"><span>Three games and two tools</span><small><time datetime="2026-12-22">22 December 2026</time> · Website</small><b aria-hidden="true">→</b></a></li>
   </ul>
   <p class="btns up-all"><a class="pill pill-big pill-line" href="updates.html">All updates</a></p>
-</section>
-
-<!-- GAME CHAT: the newest lines of the server's public chat, live (the chat script). Hidden until the site API says the
-     chat is on, and in both apps. The whole chat, with the write box, is chat.html. -->
-<section class="gc gc-home" id="chat" aria-labelledby="gc-title" data-gamechat="box" data-max="8" hidden>
-  <div class="gc-top">
-    <h2 class="gc-h" id="gc-title">Game chat</h2>
-    <p class="mono gc-state" data-gc-state role="status">Connecting</p>
-  </div>
-  <ol class="gc-log" data-gc-log role="log" aria-live="off" aria-label="The newest lines of the game chat"></ol>
-  <p class="btns"><a class="pill pill-big" href="chat.html">Open chat</a><span class="gc-hint">Read it all and write into the game there.</span></p>
 </section>
 
 <!-- DISCORD: the one orange section (its id stays "contact", for old links and the help bot) -->
