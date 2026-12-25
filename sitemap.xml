@@ -15,6 +15,11 @@
   <url><loc>https://welloby.com/support</loc><lastmod>2026-12-24</lastmod><changefreq>yearly</changefreq></url>
   <url><loc>https://welloby.com/llms.txt</loc><lastmod>2026-12-24</lastmod><changefreq>monthly</changefreq></url>
   <url><loc>https://welloby.com/games</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://welloby.com/tools</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://welloby.com/server-status-checker</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://welloby.com/motd-maker</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://welloby.com/circle-generator</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://welloby.com/stack-calculator</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://welloby.com/elytra-dive</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://welloby.com/nether-portal-calculator</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://welloby.com/spawn-guessr</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>

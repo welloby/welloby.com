@@ -39,3 +39,8 @@
 - Spawn Guessr: https://welloby.com/spawn-guessr - browser game: guess where a real place on the Welloby map is; five rounds and a daily round
 - Survive Spawn: https://welloby.com/survive-spawn - browser game: grab five cookies at a real anarchy spawn, then get 500 blocks away on foot; ten hearts, fastest time wins
 - Travel planner: https://welloby.com/travel-planner - tool: travel time for a distance in Minecraft by walking, horse, elytra or ice boat, with the Nether shortcut and food needed
+- Minecraft tools: https://welloby.com/tools - all six free tools on one page
+- Server status checker: https://welloby.com/server-status-checker - tool: shows if a Minecraft server (Java or Bedrock) is online, with players, version and MOTD
+- MOTD maker: https://welloby.com/motd-maker - tool: makes a colored MOTD for a Minecraft server, for server.properties, MiniMessage or & codes
+- Circle and sphere generator: https://welloby.com/circle-generator - tool: block-by-block plans for circles, ovals, spheres and domes, with block counts
+- Stack and chest calculator: https://welloby.com/stack-calculator - tool: turns items into stacks, chests, double chests and shulker boxes, and back
