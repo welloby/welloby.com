@@ -127,12 +127,28 @@
      app, right after it starts, the network is often not ready yet, so the first page showed the old pre-launch notice
      and only a later page load showed the forum (found 2026-12-05). Now it asks twice, a moment apart, and
      reconnect() asks again before any page gives up. */
+  /* The visitor counter (daily totals only, worker.js "the visitor counter"): the first health request also says which page was
+     opened and, when a visit starts, which website it came from. Nothing is stored in the browser; the phone apps are left out. */
+  let counted = false;
+  function countMe() {
+    try {
+      const app = document.documentElement.classList.contains("in-app");
+      if (app) sessionStorage.setItem("welloby.app", "1");   // the Android app is only recognised on its first page
+      const page = document.querySelector('meta[name="robots"][content*="noindex"]') && !/visitors/.test(location.pathname) ? "other"   // the page-not-found page
+        : (location.pathname.replace(/\/+$/, "").split("/").pop() || "home").replace(/\.html$/, "").replace(/^index$/, "home");
+      if (counted || W.preview || app || sessionStorage.getItem("welloby.app") === "1" || page === "visitors") return "";
+      const how = (performance.getEntriesByType("navigation")[0] || {}).type, host = document.referrer ? new URL(document.referrer).hostname : "direct";
+      const from = how === "reload" || how === "back_forward" || host === location.hostname || location.hash.startsWith("#/auth")   /* back from a sign-in with Google, Discord or Apple */ ? "" : host || "direct";
+      return "?v=" + encodeURIComponent(page) + (from ? "&r=" + encodeURIComponent(from) : "");
+    } catch (e) { return ""; }
+  }
   async function healthOnce() {
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch(API + "/health", { cache: "no-store", credentials: "omit", signal: ctl.signal });
+      const r = await fetch(API + "/health" + countMe(), { cache: "no-store", credentials: "omit", signal: ctl.signal });
       clearTimeout(t);
       const d = r.ok ? await r.json() : null;
+      if (d && d.ok === true) counted = true;
       return d && d.ok === true ? d : null;
     } catch (e) { return null; }
   }

@@ -62,15 +62,17 @@
 
     async function listed(a, kind, me) {   // is it on our own server list?
       const wrap = el('div', 'st-list'); box.appendChild(wrap);
-      let hit = null;
+      let hit = null, known = true;
       try {   // the list searches names and Java addresses, so a Bedrock address is looked for by its domain too; the port must fit as well
         const port = +a.port || (kind === 'java' ? 25565 : 19132), fits = s => kind === 'java' ? s.edition !== 'bedrock' && s.host === a.host && +s.port === port : !!s.bedrock && s.bedrock.host === a.host && +s.bedrock.port === port;
         for (const q of new Set([a.host, a.host.split('.').slice(-2).join('.')])) {
           const r = await fetch('https://welloby-community.pages.dev/api/servers?q=' + encodeURIComponent(q.slice(0, 40)));
+          if (!r.ok) throw new Error('list');
           hit = ((await r.json()).servers || []).find(fits); if (hit || me !== run) break;
         }
-      } catch (e) { /* the list is resting: the plain link stays */ }
+      } catch (e) { known = false; }
       if (me !== run) return;
+      if (!hit && !known) { wrap.remove(); return; }   // the list did not answer: say nothing rather than guess
       wrap.appendChild(el('p', '', hit ? hit.name + ' is on our server list.' : 'Is this your server? Put it on our server list. Listing is free.'));
       const b = el('a', 'pill pill-big', hit ? 'See its page and vote' : 'List it for free');
       b.href = hit ? 'servers.html#/s/' + encodeURIComponent(hit.id) : 'servers.html#/servers/new'; wrap.appendChild(b);
