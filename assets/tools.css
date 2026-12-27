@@ -83,3 +83,19 @@
 .sk-out b{font-weight:500;color:rgba(243,236,219,.75)}
 .sk-out span{font-weight:700}
 @media (max-width:820px){.sk-in{grid-template-columns:1fr 1fr}.sk-out li{grid-template-columns:1fr}}
+/* the banner add-on on tools.html: a download for computers, so the phone apps leave it out */
+.in-app .bn{display:none!important}
+.bn{margin-top:4vh}
+.bn>.h{font-size:clamp(44px,6.4vw,108px)}
+.bn .h em{color:#ff5a3c}
+.bn .pp-lead{max-width:62ch;margin-top:16px;color:rgba(243,236,219,.85)}
+.bn-film{display:block;width:100%;height:auto;margin:clamp(20px,3vw,40px) 0;border-radius:10px;image-rendering:pixelated}
+.bn-get{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.bn-get p{margin:0;color:rgba(243,236,219,.78)}
+.bn-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,80px);margin-top:clamp(28px,4vw,56px)}
+.bn-two h3{margin:0 0 10px;font:900 clamp(26px,2.4vw,38px)/.95 var(--tall);text-transform:uppercase}
+.bn-two :is(ol,ul){margin:0;padding-left:1.25em}
+.bn-two ol{list-style:decimal}.bn-two ul{list-style:disc}
+.bn-two li{padding:6px 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+.bn-two a{color:inherit;font-weight:700;text-underline-offset:3px}
+@media (max-width:760px){.bn-two{grid-template-columns:minmax(0,1fr)}.bn-film{border-radius:6px}.bn-get .pill{width:100%;justify-content:center;text-align:center}}
