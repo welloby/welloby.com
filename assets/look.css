@@ -486,3 +486,16 @@ html:not(.js) .gcp .gc{display:none}
   .page-home .kz .kz-nudge::after{right:-7px;bottom:50%;transform:translateY(50%);border:7px solid transparent;border-right:0;border-left-color:var(--bone)}
 }
 @media (max-width:999px),(max-height:559px){html.gch-under .kz-nudge{display:none}}
+/* the travel planner, on its own page (dark) and on the map page (paper) */
+.planner{--pl-back:var(--bone)}
+.planner.pp-dark{--pl-back:#100f11}
+.planner .pl-check{margin:0 0 18px;padding:16px 18px;border:2px solid var(--ink);border-radius:16px;align-items:center}
+.planner .pl-check:has(input:checked){background:var(--ink);color:var(--pl-back)}
+.planner .pl-check:has(input:checked) small{color:inherit}
+.planner .pl-check input{width:28px;height:28px;margin:0}
+.planner .pl-check b{font-size:18px;line-height:1.25}
+.planner .pl-rows li:nth-child(n) .pl-bar i{background:var(--ink)}
+.planner .pl-rows li:nth-child(n+9) .pl-bar i{background:var(--ember)}
+.planner .pl-rows .is-off{color:var(--ink-soft)}
+.planner .pl-rows .is-off .pl-t{font:600 15px/1.2 var(--body,inherit);white-space:normal}
+@media (min-width:1000px){.planner .pl-in{position:sticky;top:92px}}

@@ -26,10 +26,13 @@
   /* ---------- travel planner ---------- */
   const pl = $("[data-planner]");
   if (pl) {
-    // blocks per second, from the game's movement values
+    // blocks per second, slowest first: the game's movement values, the newer ways from the Minecraft Wiki (Tutorial:Transportation methods).
+    // true = needs water, which the Nether does not have
     const METHODS = [
-      ["Walking", 4.317], ["Sprinting", 5.612], ["Sprint-jumping", 7.127], ["Horse, the fastest kind", 14.57],
-      ["Elytra with rockets", 33.5], ["Boat on packed ice", 40], ["Boat on blue ice", 72.73]
+      ["Happy ghast", 3.6], ["Walking", 4.317], ["Sprinting", 5.612], ["Sprint-jumping", 7.127], ["Boat on water", 8, true], ["Minecart", 8],
+      ["Horse, the fastest kind", 14.57], ["Cushion line, holding the button", 15], ["Elytra with rockets", 33.5],
+      ["Swimming with a dolphin, Depth Strider III", 36.75, true], ["Boat on packed ice", 40], ["Cushion line, 20 clicks a second", 60],
+      ["Boat on blue ice", 72.73], ["Dolphin water tunnel", 96, true]
     ];
     const num = $("[data-pl-num]", pl), range = $("[data-pl-range]", pl), nether = $("[data-pl-nether]", pl);
     const rows = $("[data-pl-rows]", pl), sum = $("[data-pl-sum]", pl), food = $("[data-pl-food]", pl);
@@ -63,9 +66,10 @@
         : "<b>" + fmt(dist) + "</b> blocks in a straight line.";
       const slow = go / METHODS[0][1];
       METHODS.forEach((m, i) => {
-        const t = go / m[1], li = items[i];
-        $(".pl-t", li).textContent = dur(t);
-        $("i", li).style.width = Math.max(1.5, t / slow * 100) + "%";
+        const t = go / m[1], li = items[i], dry = !!m[2] && nether.checked;
+        li.classList.toggle("is-off", dry);
+        $(".pl-t", li).textContent = dry ? "No water there" : dur(t);
+        $("i", li).style.width = dry ? "0" : Math.max(1.5, t / slow * 100) + "%";
       });
       const pts = go / 40;   // sprinting costs 0.1 exhaustion a block, 4 exhaustion is one food point
       food.innerHTML = "Sprinting " + fmt(go) + " blocks burns about <b>" + fmt(Math.max(1, pts)) + " food points</b>" +
